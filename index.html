@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JessyQuiz — BTS MECP</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0a1e;
+  --surface:#1a1133;
+  --surface2:#231847;
+  --border:#3d2d6b;
+  --purple:#7c3aed;
+  --purple-light:#a78bfa;
+  --purple-glow:#7c3aed44;
+  --green:#10b981;
+  --green-light:#d1fae5;
+  --red:#ef4444;
+  --red-light:#fee2e2;
+  --text:#f1f0f5;
+  --text-muted:#9d8fc2;
+  --radius:14px;
+  --shadow:0 8px 32px #0008;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+  background-image:radial-gradient(ellipse at 20% 50%,#2d1b6933 0%,transparent 60%),
+                   radial-gradient(ellipse at 80% 20%,#4c1d9522 0%,transparent 50%);
+}
+.screen{display:none;min-height:100vh;padding:24px 16px;animation:fadeIn .3s ease}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* LOGO */
+.logo{
+  font-size:2.6rem;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(135deg,#a78bfa,#7c3aed,#c084fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:4px;
+}
+.logo-sub{color:var(--text-muted);font-size:.9rem;margin-bottom:32px;text-align:center}
+
+/* CARD */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:32px 28px;
+  width:100%;max-width:520px;
+  box-shadow:var(--shadow);
+}
+.card-title{font-size:1.3rem;font-weight:700;margin-bottom:20px;color:var(--purple-light)}
+
+/* INPUT */
+.field{margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--text-muted);margin-bottom:6px;font-weight:500}
+input[type=text],input[type=number]{
+  width:100%;padding:12px 16px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-size:1rem;
+  outline:none;transition:border-color .2s;
+}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--purple)}
+input[type=text]::placeholder{color:var(--text-muted)}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 24px;border-radius:10px;font-size:1rem;font-weight:600;
+  cursor:pointer;border:none;transition:all .2s;width:100%;margin-top:8px;
+}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#8b5cf6,#7c3aed);transform:translateY(-1px);box-shadow:0 4px 20px var(--purple-glow)}
+.btn-secondary{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--purple-light);color:var(--purple-light)}
+.btn-green{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 4px 16px #10b98144}
+
+/* HOW IT WORKS */
+.how-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.how-item{
+  display:flex;gap:12px;align-items:flex-start;
+  background:var(--surface2);padding:12px 14px;border-radius:10px;
+}
+.how-num{
+  min-width:28px;height:28px;border-radius:50%;
+  background:var(--purple);display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;margin-top:1px;
+}
+.how-text{font-size:.9rem;color:var(--text-muted)}
+.how-text strong{color:var(--text)}
+
+/* CATEGORIES */
+.cat-badge{
+  display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;
+  border-radius:999px;margin-bottom:14px;letter-spacing:.3px;
+}
+.cat-bio{background:#064e3b33;color:#34d399;border:1px solid #34d39944}
+.cat-cosm{background:#1e3a5f33;color:#60a5fa;border:1px solid #60a5fa44}
+.cat-phys{background:#4c1d9533;color:#c084fc;border:1px solid #c084fc44}
+
+/* PROGRESS */
+.progress-bar-wrap{
+  width:100%;max-width:620px;margin-bottom:12px;
+}
+.progress-info{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-muted);margin-bottom:6px}
+.progress-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc);border-radius:3px;transition:width .4s ease}
+
+/* QUIZ CARD */
+.quiz-card{width:100%;max-width:620px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow)}
+.question-text{font-size:1.1rem;font-weight:600;line-height:1.55;margin-bottom:22px}
+
+/* CHOICES */
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border-radius:10px;cursor:pointer;
+  background:var(--surface2);border:1px solid var(--border);
+  transition:all .2s;font-size:.95rem;
+}
+.choice:hover:not(.disabled){border-color:var(--purple);background:#2d1b5533}
+.choice.correct{background:#064e3b44;border-color:var(--green)!important;color:var(--green)}
+.choice.wrong{background:#7f1d1d33;border-color:var(--red)!important;color:var(--red)}
+.choice.disabled{cursor:default}
+.choice-letter{
+  min-width:28px;height:28px;border-radius:7px;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;
+}
+.choice.correct .choice-letter{background:var(--green);color:#fff}
+.choice.wrong .choice-letter{background:var(--red);color:#fff}
+
+/* FREE INPUT */
+.free-input-wrap{display:flex;gap:10px;margin-top:4px}
+.free-input-wrap input{flex:1}
+.btn-check{
+  padding:12px 20px;border-radius:10px;background:var(--purple);color:#fff;
+  border:none;font-weight:600;cursor:pointer;font-size:.95rem;white-space:nowrap;
+  transition:all .2s;
+}
+.btn-check:hover{background:#6d28d9}
+
+/* FEEDBACK */
+.feedback-box{
+  margin-top:18px;padding:16px;border-radius:10px;font-size:.9rem;line-height:1.6;
+}
+.feedback-box.correct-fb{background:#064e3b33;border:1px solid #34d39944;color:#a7f3d0}
+.feedback-box.wrong-fb{background:#7f1d1d22;border:1px solid #ef444444;color:#fca5a5}
+.feedback-icon{font-size:1.2rem;margin-bottom:6px;display:block}
+.feedback-expl{margin-top:8px;color:var(--text-muted);font-size:.88rem}
+
+/* RESULTS */
+.score-circle{
+  width:140px;height:140px;border-radius:50%;margin:0 auto 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:conic-gradient(var(--purple) calc(var(--pct)*1%),var(--surface2) 0);
+  position:relative;
+}
+.score-inner{
+  width:114px;height:114px;border-radius:50%;
+  background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.score-num{font-size:2rem;font-weight:800;color:var(--purple-light)}
+.score-den{font-size:.8rem;color:var(--text-muted)}
+.grade-chip{
+  display:inline-block;padding:6px 20px;border-radius:999px;font-weight:700;font-size:1.1rem;
+  margin-bottom:16px;
+}
+.appreciation{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;font-size:.9rem;color:var(--text-muted);
+  line-height:1.6;margin-bottom:20px;text-align:left;
+}
+
+/* HISTORY */
+.history-wrap{width:100%;max-width:620px;margin-top:20px}
+.history-title{font-size:1rem;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-align:center}
+.history-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.history-table th{color:var(--text-muted);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1px solid var(--border)}
+.history-table td{padding:8px 10px;border-bottom:1px solid #2d1b4a33}
+.history-table tr:last-child td{border-bottom:none}
+.grade-a{color:#34d399}.grade-b{color:#60a5fa}.grade-c{color:#fbbf24}.grade-d{color:#f87171}
+
+/* CAT BREAKDOWN */
+.cat-breakdown{width:100%;margin:16px 0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.cat-row{background:var(--surface2);border-radius:10px;padding:12px 14px}
+.cat-row-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cat-row-label{font-size:.88rem;font-weight:600}
+.cat-row-score{font-size:.85rem;color:var(--text-muted)}
+.cat-bar-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.cat-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.cat-bar-bio{background:linear-gradient(90deg,#059669,#34d399)}
+.cat-bar-cosm{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.cat-bar-phys{background:linear-gradient(90deg,#7c3aed,#c084fc)}
+
+/* MENU NAV */
+.menu-wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+
+/* UTILITY */
+.text-center{text-align:center}
+.mt-4{margin-top:16px}
+.hint{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+
+@media(max-width:480px){
+  .card,.quiz-card{padding:20px 16px}
+  .logo{font-size:2rem}
+  .question-text{font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="logo">JessyQuiz</div>
+  <div class="logo-sub">BTS MECP · Expertise Scientifique &amp; Technologique</div>
+  <div class="card">
+    <div class="card-title">Bienvenue !</div>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:20px">Entre ton pseudo pour commencer et retrouver ton historique de scores.</p>
+    <div class="field">
+      <label for="pseudo-input">Ton pseudo</label>
+      <input type="text" id="pseudo-input" placeholder="ex : Jessy" maxlength="30" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" onclick="startFromWelcome()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Continuer
+    </button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="screen-menu" class="screen">
+  <div class="logo">JessyQuiz</div>
+  <div class="logo-sub" id="menu-subtitle"></div>
+  <div class="menu-wrap">
+    <div class="card">
+      <div class="card-title">Comment ça marche ?</div>
+      <ul class="how-list">
+        <li class="how-item"><span class="how-num">1</span><span class="how-text"><strong>30 questions aléatoires</strong> piochées parmi 411, couvrant Biologie, Cosmétologie, Physique-Chimie.</span></li>
+        <li class="how-item"><span class="how-num">2</span><span class="how-text"><strong>QCM à 4 choix</strong> avec ordre des réponses mélangé, ou <strong>saisie libre</strong> pour les calculs.</span></li>
+        <li class="how-item"><span class="how-num">3</span><span class="how-text"><strong>Explication immédiate</strong> après chaque réponse pour comprendre et mémoriser.</span></li>
+        <li class="how-item"><span class="how-num">4</span><span class="how-text"><strong>Score et note</strong> affichés à la fin, avec ton historique complet.</span></li>
+      </ul>
+      <button class="btn btn-primary" onclick="startQuiz()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Lancer le quiz
+      </button>
+      <button class="btn btn-secondary mt-4" onclick="showScreen('screen-welcome')">Changer de pseudo</button>
+    </div>
+    <div class="history-wrap">
+      <div class="history-title">Historique de <span id="history-pseudo"></span></div>
+      <div id="history-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen" style="justify-content:flex-start;padding-top:32px">
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span id="q-counter">Question 1 / 30</span>
+      <span id="q-score-live">Score : 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="quiz-card">
+    <span class="cat-badge" id="q-category"></span>
+    <div class="question-text" id="q-text"></div>
+    <div id="q-body"></div>
+    <div id="q-feedback" style="display:none"></div>
+    <button class="btn btn-green mt-4" id="btn-next" style="display:none" onclick="nextQuestion()">Question suivante →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="logo">JessyQuiz</div>
+  <div class="card text-center" style="max-width:480px">
+    <div class="card-title">Résultats de <span id="result-pseudo"></span></div>
+    <div class="score-circle" id="score-circle">
+      <div class="score-inner">
+        <div class="score-num" id="result-num">0</div>
+        <div class="score-den" id="result-den">/ 30</div>
+      </div>
+    </div>
+    <div class="grade-chip" id="result-grade"></div>
+    <div class="appreciation" id="result-appreciation"></div>
+    <div class="cat-breakdown" id="cat-breakdown"></div>
+    <button class="btn btn-primary" onclick="startQuiz()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Recommencer
+    </button>
+    <button class="btn btn-secondary mt-4" onclick="goToMenu()">Retour au menu</button>
+  </div>
+  <div class="history-wrap" style="max-width:480px">
+    <div class="history-title">Ton historique</div>
+    <div id="results-history-container"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+// BIO 1-70
+{cat:'bio',q:"Quelle est la valeur du pH du film hydrolipidique normal ?",type:'mcq',choices:["Entre 4,5 et 6,5","Entre 7 et 8","Entre 2 et 3","Entre 8 et 10"],answer:0,expl:"Le film hydrolipidique a un pH légèrement acide, entre 4,5 et 6,5, ce qui protège la peau des agressions microbiennes."},
+{cat:'bio',q:"Le film hydrolipidique est composé de :",type:'mcq',choices:["Eau, sébum et sueur","Uniquement de sébum","Uniquement d'eau","Kératine et eau"],answer:0,expl:"Le film hydrolipidique est un mélange d'eau (sueur, eau transépidermique) et de lipides (sébum), formant une émulsion naturelle à la surface de la peau."},
+{cat:'bio',q:"La bactérie commensale la plus abondante du microbiote cutané est :",type:'mcq',choices:["Staphylococcus epidermidis","Staphylococcus aureus","Cutibacterium acnes","Candida albicans"],answer:0,expl:"Staphylococcus epidermidis est la bactérie commensale la plus présente sur la peau ; elle participe à la défense cutanée en inhibant les pathogènes."},
+{cat:'bio',q:"La flore transitoire cutanée est :",type:'mcq',choices:["Des micro-organismes présents de façon temporaire","Des micro-organismes résidents permanents","Des bactéries pathogènes uniquement","Des champignons uniquement"],answer:0,expl:"La flore transitoire regroupe des micro-organismes non résidents qui se déposent temporairement sur la peau et peuvent être éliminés par le lavage."},
+{cat:'bio',q:"Combien de couches principales compose l'épiderme de la peau fine ?",type:'mcq',choices:["4 couches","3 couches","5 couches","6 couches"],answer:0,expl:"L'épiderme de la peau fine comporte 4 couches : basale, épineuse, granuleuse et cornée. La couche claire (lucide) n'est présente que dans la peau épaisse (paumes, plantes)."},
+{cat:'bio',q:"La couche basale de l'épiderme contient principalement :",type:'mcq',choices:["Des kératinocytes souches et des mélanocytes","Des cornéocytes","Des fibroblastes","Des mastocytes"],answer:0,expl:"La couche basale contient les kératinocytes germinatifs qui assurent le renouvellement de l'épiderme, ainsi que les mélanocytes producteurs de mélanine."},
+{cat:'bio',q:"La mélanine est produite par :",type:'mcq',choices:["Les mélanocytes","Les kératinocytes","Les fibroblastes","Les cellules de Langerhans"],answer:0,expl:"Les mélanocytes, situés dans la couche basale, synthétisent la mélanine dans des organites appelés mélanosomes et la transfèrent aux kératinocytes voisins."},
+{cat:'bio',q:"Les cellules de Langerhans jouent un rôle dans :",type:'mcq',choices:["L'immunité cutanée","La production de sébum","La synthèse de collagène","La formation du film hydrolipidique"],answer:0,expl:"Les cellules de Langerhans sont des cellules dendritiques de l'épiderme qui participent à la surveillance immunitaire et à la présentation d'antigènes aux lymphocytes T."},
+{cat:'bio',q:"La durée du renouvellement épidermique est d'environ :",type:'mcq',choices:["28 jours","7 jours","60 jours","10 jours"],answer:0,expl:"Le renouvellement complet de l'épiderme dure environ 21 à 28 jours. Ce processus de kératinisation va de la couche basale jusqu'à la desquamation en surface."},
+{cat:'bio',q:"Le derme est principalement constitué de :",type:'mcq',choices:["Collagène et élastine","Kératine","Glycogène","Phospholipides"],answer:0,expl:"Le derme est composé essentiellement de fibres de collagène (résistance) et de fibres d'élastine (élasticité), produites par les fibroblastes dans la matrice extracellulaire."},
+{cat:'bio',q:"Les fibroblastes sont localisés dans :",type:'mcq',choices:["Le derme","L'épiderme","L'hypoderme uniquement","La couche cornée"],answer:0,expl:"Les fibroblastes sont les principales cellules du derme ; ils synthétisent le collagène, l'élastine et l'acide hyaluronique qui constituent la matrice extracellulaire dermique."},
+{cat:'bio',q:"L'hypoderme est principalement composé de :",type:'mcq',choices:["Tissu adipeux (adipocytes)","Tissu musculaire","Tissu osseux","Tissu nerveux"],answer:0,expl:"L'hypoderme est principalement constitué d'adipocytes regroupés en lobules graisseux, jouant un rôle d'isolation thermique, d'amortisseur mécanique et de réserve énergétique."},
+{cat:'bio',q:"Le follicule pilo-sébacé est constitué de :",type:'mcq',choices:["Follicule pileux + glande sébacée","Follicule pileux + glande sudoripare","Glande sébacée + glande sudoripare","Épiderme + derme"],answer:0,expl:"Le follicule pilo-sébacé regroupe le follicule pileux (gaine du poil) et la glande sébacée annexée, qui sécrète le sébum dans l'infundibulum folliculaire."},
+{cat:'bio',q:"Les glandes sébacées sécrètent :",type:'mcq',choices:["Le sébum","La sueur eccrine","La sueur apocrine","L'eau transépidermique"],answer:0,expl:"Les glandes sébacées produisent le sébum, mélange de lipides (triglycérides, cires, squalène) qui lubrifie la peau et les poils et contribue au film hydrolipidique."},
+{cat:'bio',q:"Les glandes sudoripares eccrines sont présentes :",type:'mcq',choices:["Sur la quasi-totalité de la surface cutanée","Uniquement aux aisselles et à l'aine","Uniquement sur le visage","Uniquement sur les paumes et plantes"],answer:0,expl:"Les glandes sudoripares eccrines sont réparties sur toute la surface du corps et produisent la sueur thermo-régulatrice (eau, sels minéraux, déchets métaboliques)."},
+{cat:'bio',q:"Les glandes sudoripares apocrines sont localisées principalement :",type:'mcq',choices:["Aux aisselles, à l'aine et autour des mamelons","Sur tout le corps","Sur le visage uniquement","Sur les paumes et plantes"],answer:0,expl:"Les glandes apocrines s'ouvrent dans le follicule pilo-sébacé et sont concentrées aux aisselles, à l'aine et autour des aréoles ; leur sécrétion contribue à l'odeur corporelle après dégradation bactérienne."},
+{cat:'bio',q:"La phase de croissance active du cheveu est :",type:'mcq',choices:["L'anagène","Le catagène","Le télogène","L'exogène"],answer:0,expl:"La phase anagène est la phase de croissance active du cheveu, durant de 2 à 6 ans. Elle est suivie de la phase catagène (involution, ~3 semaines) puis télogène (repos, ~3 mois)."},
+{cat:'bio',q:"La kératine est la protéine principale :",type:'mcq',choices:["Du cheveu, des ongles et de la couche cornée","Du derme","De l'hypoderme","Des glandes sébacées"],answer:0,expl:"La kératine est une protéine fibreuse qui constitue la structure principale du cheveu, des ongles et de la couche cornée de l'épiderme (kératinocytes morts kératinisés)."},
+{cat:'bio',q:"La cellulite (hypodermose) est caractérisée par :",type:'mcq',choices:["Une modification des adipocytes et une fibrose de l'hypoderme","Une infection cutanée bactérienne","Un excès de sébum","Un manque de mélanine"],answer:0,expl:"La cellulite résulte d'une modification structurale de l'hypoderme : gonflement des adipocytes, rétention hydrique et fibrose du tissu conjonctif, donnant l'aspect 'peau d'orange'."},
+{cat:'bio',q:"L'effet principal des œstrogènes sur la peau est :",type:'mcq',choices:["D'augmenter l'hydratation et la synthèse de collagène","D'augmenter la production de sébum","De diminuer la synthèse de collagène","D'accélérer le vieillissement cutané"],answer:0,expl:"Les œstrogènes stimulent la production de collagène, l'hydratation cutanée et maintiennent l'épaisseur du derme ; leur diminution à la ménopause accélère le vieillissement cutané."},
+{cat:'bio',q:"Les androgènes ont pour effet principal sur la peau :",type:'mcq',choices:["D'augmenter la sécrétion sébacée","De diminuer la pigmentation","D'augmenter l'hydratation cutanée","De stimuler les glandes sudoripares eccrines exclusivement"],answer:0,expl:"Les androgènes (testostérone, DHEA) stimulent les glandes sébacées, expliquant l'hyperséborrhée à la puberté et le lien direct avec l'acné."},
+{cat:'bio',q:"Le vieillissement cutané intrinsèque est causé par :",type:'mcq',choices:["Le programme génétique et le temps","L'exposition aux UV","La pollution atmosphérique","Les facteurs nutritionnels seuls"],answer:0,expl:"Le vieillissement intrinsèque (chronologique) est génétiquement programmé. Il entraîne une réduction du collagène, de l'élastine et de la capacité de renouvellement cellulaire, indépendamment de l'environnement."},
+{cat:'bio',q:"L'exposome représente :",type:'mcq',choices:["L'ensemble des facteurs environnementaux auxquels un individu est exposé tout au long de sa vie","L'exposition aux UV uniquement","Le patrimoine génétique d'un individu","Les facteurs hormonaux uniquement"],answer:0,expl:"L'exposome désigne la totalité des expositions environnementales (UV, pollution, alimentation, stress, tabac, etc.) qui influencent la santé cutanée tout au long de la vie."},
+{cat:'bio',q:"Les radicaux libres contribuent au vieillissement cutané en :",type:'mcq',choices:["Oxydant les protéines, lipides et ADN cellulaires","Stimulant la production de collagène","Hydratant profondément la peau","Neutralisant les agents pathogènes"],answer:0,expl:"Les radicaux libres (ROS) sont des molécules instables qui endommagent les structures cellulaires par oxydation (protéines, lipides membranaires, ADN), contribuant au vieillissement et aux cancers cutanés."},
+{cat:'bio',q:"Le bronzage immédiat après exposition aux UVA est dû à :",type:'mcq',choices:["L'oxydation de la mélanine déjà présente dans la peau","La production de nouvelle mélanine","La destruction des mélanocytes","Une inflammation de la peau"],answer:0,expl:"L'exposition aux UVA provoque un bronzage immédiat (pigmentation directe ou IPD) par oxydation de la mélanine déjà présente dans les mélanosomes. La mélanogenèse (nouvelle mélanine) est un processus retardé."},
+{cat:'bio',q:"Les UVB sont principalement responsables de :",type:'mcq',choices:["Les coups de soleil (érythème actinique) et mutations ADN","Le vieillissement photo-induit profond","La pigmentation immédiate","Les cataractes uniquement"],answer:0,expl:"Les UVB (290-320 nm) sont très énergétiques et absorbés par l'épiderme. Ils provoquent les coups de soleil, les mutations de l'ADN kératinocytaire et stimulent la mélanogenèse différée."},
+{cat:'bio',q:"Les UVA pénètrent jusqu'à :",type:'mcq',choices:["Le derme","L'épiderme uniquement","L'hypoderme","La couche cornée uniquement"],answer:0,expl:"Les UVA (320-400 nm), de plus grande longueur d'onde, pénètrent profondément jusqu'au derme où ils dégradent le collagène et l'élastine, provoquant le vieillissement photo-induit."},
+{cat:'bio',q:"Les photodermatoses sont :",type:'mcq',choices:["Des maladies cutanées induites ou aggravées par la lumière","Des cancers cutanés exclusivement","Des infections dues aux UV","Des allergies alimentaires"],answer:0,expl:"Les photodermatoses désignent l'ensemble des maladies cutanées provoquées ou aggravées par l'exposition à la lumière (UV naturels ou artificiels) : lucite, urticaire solaire, photosensibilisation médicamenteuse, etc."},
+{cat:'bio',q:"La réaction phototoxique :",type:'mcq',choices:["Ne nécessite pas de sensibilisation préalable","Nécessite une sensibilisation préalable","Est une réaction immunologique","Est héréditaire uniquement"],answer:0,expl:"La réaction phototoxique est non immunologique : elle survient dès la première exposition en présence d'une substance phototoxique (ex : millepertuis, bergamote) et de UV, sans sensibilisation préalable."},
+{cat:'bio',q:"La réaction photo-allergique :",type:'mcq',choices:["Implique le système immunitaire et nécessite une sensibilisation préalable","Survient dès la première exposition","Est identique à la phototoxicité","N'implique pas les UV"],answer:0,expl:"La photo-allergie est une réaction immunologique (hypersensibilité retardée de type IV) qui nécessite une sensibilisation initiale ; les réactions n'apparaissent qu'aux expositions ultérieures."},
+{cat:'bio',q:"Le carcinome basocellulaire est :",type:'mcq',choices:["Le cancer cutané le plus fréquent, issu des cellules basales","Le cancer cutané le plus agressif","Un cancer issu des mélanocytes","Un cancer issu des kératinocytes épineux uniquement"],answer:0,expl:"Le carcinome basocellulaire représente environ 80% des cancers cutanés. Il se développe à partir des cellules de la couche basale et est rarement métastatique."},
+{cat:'bio',q:"Le mélanome est un cancer issu :",type:'mcq',choices:["Des mélanocytes","Des kératinocytes basaux","Des fibroblastes","Des cellules de Langerhans"],answer:0,expl:"Le mélanome est le cancer cutané développé à partir des mélanocytes. C'est le plus agressif en raison de son fort potentiel métastatique, même si moins fréquent que les carcinomes."},
+{cat:'bio',q:"Dans la règle ABCDE du mélanome, le 'A' signifie :",type:'mcq',choices:["Asymétrie","Acné associée","Atrophie cutanée","Adénopathie"],answer:0,expl:"La règle ABCDE permet de dépister le mélanome : A=Asymétrie, B=Bords irréguliers, C=Couleur hétérogène, D=Diamètre > 6 mm, E=Évolution dans le temps."},
+{cat:'bio',q:"L'exposition excessive aux UV peut provoquer sur les yeux :",type:'mcq',choices:["Kératite et cataracte","Glaucome uniquement","Myopie progressive","Aucun effet oculaire"],answer:0,expl:"Les UV peuvent provoquer une kératite (inflammation de la cornée), une cataracte (opacification du cristallin) et des dommages à la rétine. Le port de lunettes UV est essentiel."},
+{cat:'bio',q:"Les muscles peauciers (ou muscles de la mimique) sont :",type:'mcq',choices:["Des muscles insérés directement dans la peau du visage","Des muscles profonds du corps","Des muscles attachés uniquement aux os","Des muscles des organes internes"],answer:0,expl:"Les muscles peauciers sont des muscles superficiels du visage et du cou qui s'insèrent directement dans la peau, permettant les expressions faciales. Ils sont impliqués dans la formation des rides d'expression."},
+{cat:'bio',q:"La circulation lymphatique cutanée assure principalement :",type:'mcq',choices:["Le drainage du liquide interstitiel et la surveillance immunitaire","Le transport de l'oxygène","La production d'anticorps","La sécrétion des hormones cutanées"],answer:0,expl:"Les vaisseaux lymphatiques cutanés collectent le liquide interstitiel en excès, les cellules immunitaires et les débris cellulaires pour les acheminer vers les ganglions lymphatiques."},
+{cat:'bio',q:"L'acide hyaluronique dans le derme joue le rôle :",type:'mcq',choices:["D'agent hydratant majeur et de remplissage intercellulaire","De protéine structurelle principale","De pigment protecteur","De filtre anti-UV"],answer:0,expl:"L'acide hyaluronique est un glycosaminoglycane de la matrice extracellulaire dermique qui peut retenir jusqu'à 1000 fois son poids en eau, assurant l'hydratation et le volume du derme."},
+{cat:'bio',q:"La TEWL (Trans-Epidermal Water Loss) est :",type:'mcq',choices:["La perte d'eau passive à travers l'épiderme","La production de sueur par les glandes sudoripares","Le transport actif d'eau vers le derme","L'eau contenue dans le sébum"],answer:0,expl:"La TEWL est la perte d'eau passive par diffusion à travers l'épiderme. Elle augmente lorsque la barrière cutanée est altérée (peau sèche, eczéma, irritations)."},
+{cat:'bio',q:"Le FPS (Facteur de Protection Solaire) mesure la protection contre :",type:'mcq',choices:["Les UVB responsables de l'érythème","Les UVA uniquement","Les infrarouges","La lumière visible"],answer:0,expl:"Le FPS (ou SPF) mesure la protection contre les UVB responsables de l'érythème. Un FPS 50 signifie que 50 fois plus d'UV sont nécessaires pour provoquer un coup de soleil protégé."},
+{cat:'bio',q:"Les antioxydants alimentaires sont bénéfiques pour la peau car :",type:'mcq',choices:["Ils neutralisent les radicaux libres","Ils augmentent la production de sébum","Ils accélèrent la desquamation","Ils bloquent les UV directement"],answer:0,expl:"Les antioxydants (vitamine C, E, bêta-carotène, polyphénols) neutralisent les radicaux libres, réduisant ainsi les dommages oxydatifs sur les cellules cutanées et ralentissant le vieillissement."},
+{cat:'bio',q:"La vitamine D est synthétisée dans la peau grâce à :",type:'mcq',choices:["L'exposition aux UVB","L'exposition aux UVA","La production de sébum","L'alimentation exclusivement"],answer:0,expl:"L'exposition aux UVB déclenche la synthèse cutanée de vitamine D3 à partir du 7-déhydrocholestérol. La vitamine D est essentielle pour la santé osseuse et la régulation immunitaire."},
+{cat:'bio',q:"La peau sèche (xérose) se caractérise par :",type:'mcq',choices:["Un déficit en lipides intercornéocytaires et une TEWL augmentée","Un excès de sébum","Une surproduction de mélanine","Une infection bactérienne superficielle"],answer:0,expl:"La peau sèche résulte d'un déficit en lipides intercornéocytaires (céramides, acides gras libres, cholestérol) qui fragilise la barrière cutanée, augmentant la TEWL et entraînant déshydratation et inconfort."},
+{cat:'bio',q:"L'acné est liée à :",type:'mcq',choices:["Une hyperséborrhée, une hyperkératinisation folliculaire et Cutibacterium acnes","Une infection par Staphylococcus aureus uniquement","Un déficit en mélanine","Une allergie alimentaire systématique"],answer:0,expl:"L'acné est une maladie multifactorielle du follicule pilo-sébacé : hypersécrétion sébacée (androgènes), hyperkératinisation folliculaire (bouchon) et prolifération de Cutibacterium acnes (ex-Propionibacterium acnes)."},
+{cat:'bio',q:"Le stratum corneum (couche cornée) est composé de :",type:'mcq',choices:["Cornéocytes et lipides intercellulaires (céramides, acides gras, cholestérol)","Mélanocytes et kératinocytes actifs","Fibroblastes et collagène","Adipocytes et élastine"],answer:0,expl:"La couche cornée est formée de cornéocytes (kératinocytes morts aplatis remplis de kératine) liés par des lipides intercellulaires selon le modèle 'brique et mortier', formant la barrière cutanée."},
+{cat:'bio',q:"Le facteur naturel d'hydratation (NMF) est situé :",type:'mcq',choices:["À l'intérieur des cornéocytes de la couche cornée","Dans le derme papillaire","Dans la couche basale","Dans l'hypoderme"],answer:0,expl:"Le NMF (Natural Moisturizing Factor) est un mélange d'acides aminés, d'urée, d'acide lactique et de PCA situé à l'intérieur des cornéocytes, qui retient l'eau et maintient la souplesse de la couche cornée."},
+{cat:'bio',q:"La desquamation est :",type:'mcq',choices:["L'élimination naturelle des cornéocytes en surface par des enzymes protéolytiques","La production de mélanine excessive","La synthèse de collagène dermique","Une inflammation cutanée chronique"],answer:0,expl:"La desquamation est l'élimination progressive et invisible des cornéocytes (cellules mortes) en surface de la peau par des enzymes protéolytiques (kallikréines) actives à pH acide."},
+{cat:'bio',q:"La jonction dermo-épidermique (membrane basale) :",type:'mcq',choices:["Assure la cohésion entre derme et épiderme et régule les échanges nutritifs","Produit du collagène de type I","Forme la couche cornée","Synthétise la mélanine"],answer:0,expl:"La jonction dermo-épidermique assure l'adhérence entre l'épiderme et le derme, régule les échanges de nutriments et constitue une barrière sélective. Sa dégradation est impliquée dans le vieillissement cutané."},
+{cat:'bio',q:"La kératinisation désigne :",type:'mcq',choices:["La différenciation des kératinocytes de la couche basale vers la couche cornée","La synthèse de mélanine","La production de sébum par les sébocytes","La formation de collagène dermique"],answer:0,expl:"La kératinisation est le processus de maturation des kératinocytes qui migrent de la couche basale vers la surface, s'accumulent de kératine et meurent pour former les cornéocytes de la couche cornée."},
+{cat:'bio',q:"Les cellules de Merkel jouent un rôle dans :",type:'mcq',choices:["La sensibilité tactile fine (mécanorécepteurs)","La synthèse de mélanine","La production de sébum","La protection immunitaire adaptative"],answer:0,expl:"Les cellules de Merkel sont situées dans la couche basale et fonctionnent comme des mécanorécepteurs de la sensibilité tactile fine (pression légère), en association avec des terminaisons nerveuses afférentes."},
+{cat:'bio',q:"L'élastose solaire est une conséquence de :",type:'mcq',choices:["L'exposition chronique aux UVA dégradant l'élastine dermique","Du vieillissement intrinsèque uniquement","D'une infection cutanée virale","D'une carence en vitamine C"],answer:0,expl:"L'élastose solaire est une accumulation de fibres élastiques anormales et dégradées dans le derme, résultant de l'exposition chronique aux UVA qui activent des métalloprotéinases matricielles."},
+{cat:'bio',q:"Le collagène de type I dans le derme représente environ :",type:'mcq',choices:["80 à 85% des fibres de collagène dermique","10% des fibres","50% des fibres","100% des fibres"],answer:0,expl:"Le collagène de type I est le plus abondant dans le derme (80-85%), suivi du type III. Il est produit par les fibroblastes et confère à la peau sa résistance mécanique à la traction."},
+{cat:'bio',q:"La vasomotricité cutanée désigne :",type:'mcq',choices:["La capacité des vaisseaux cutanés à se dilater ou se contracter pour thermoréguler","La production de sérum cutané","La migration des cellules immunitaires","La synthèse d'élastine dermique"],answer:0,expl:"La vasomotricité cutanée est la capacité des vaisseaux cutanés à modifier leur calibre (vasodilatation/vasoconstriction) pour réguler la température corporelle (thermorégulation)."},
+{cat:'bio',q:"Le lymphœdème cutané est :",type:'mcq',choices:["Un œdème par insuffisance du drainage lymphatique","Un cancer du système lymphatique","Un excès de production de lymphe","Une infection virale lymphatique"],answer:0,expl:"Le lymphœdème est un gonflement tissulaire résultant d'une insuffisance du drainage lymphatique, avec accumulation de liquide riche en protéines dans les tissus interstitiels."},
+{cat:'bio',q:"La pilosité androgénique (barbe, poils axillaires) est stimulée par :",type:'mcq',choices:["Les androgènes (testostérone, DHEA)","Les œstrogènes","La progestérone","L'ocytocine"],answer:0,expl:"Les androgènes stimulent la croissance de la pilosité terminale (barbe, aisselles, pubis) tout en pouvant paradoxalement provoquer une alopécie androgénique génétiquement prédisposée au niveau du cuir chevelu."},
+{cat:'bio',q:"La sécrétion des glandes sébacées est de type :",type:'mcq',choices:["Holocrine (destruction complète de la cellule)","Mérocrine (exocytose sans destruction cellulaire)","Apocrine (perte de l'apex cellulaire)","Endocrine (sécrétion dans le sang)"],answer:0,expl:"Les glandes sébacées fonctionnent par sécrétion holocrine : la cellule (sébocyte) accumule les lipides, puis se désintègre entièrement pour libérer le sébum dans le canal folliculaire."},
+{cat:'bio',q:"L'érythème UV (coup de soleil) est maximal :",type:'mcq',choices:["12 à 24 heures après l'exposition","Immédiatement après l'exposition","5 à 7 jours après","1 heure après seulement"],answer:0,expl:"L'érythème actinique (coup de soleil) dû aux UVB atteint son intensité maximale environ 12 à 24 heures après l'exposition solaire, puis régresse en 3 à 5 jours."},
+{cat:'bio',q:"La glande mammaire est phylogénétiquement :",type:'mcq',choices:["Une glande sudoripare apocrine modifiée","Une glande sébacée modifiée","Une glande sudoripare eccrine","Un tissu musculaire glandulaire"],answer:0,expl:"La glande mammaire est phylogénétiquement une glande sudoripare apocrine modifiée. Elle est composée de lobules glandulaires produisant le lait, entourés de tissu adipeux et conjonctif."},
+{cat:'bio',q:"L'indice de protection UV (IPD) mesure la protection contre :",type:'mcq',choices:["Les UVA (pigmentation persistante)","Les UVB (érythème)","Les infrarouges","La lumière bleue"],answer:0,expl:"L'IPD (Immediate Pigment Darkening) et la mesure de la protection UVA (PPD : Persistent Pigment Darkening) évaluent la protection contre les UVA. En Europe, la protection UVA doit être ≥ 1/3 du FPS indiqué."},
+{cat:'bio',q:"Le psoriasis se caractérise par :",type:'mcq',choices:["Une hyperprolifération kératinocytaire avec renouvellement épidermique accéléré à 4-5 jours","Une hyposécrétion sébacée","Une destruction des mélanocytes","Une atrophie dermique"],answer:0,expl:"Le psoriasis est une maladie inflammatoire chronique auto-immune qui provoque une prolifération excessive des kératinocytes, réduisant le renouvellement épidermique de 28 jours à 4-5 jours."},
+{cat:'bio',q:"La rosacée touche principalement :",type:'mcq',choices:["La zone centrale du visage (nez, joues, menton, front)","Les membres inférieurs","Le cuir chevelu","Le dos et le décolleté"],answer:0,expl:"La rosacée est une dermatose chronique inflammatoire vasculaire qui affecte la zone centrale du visage. Elle se manifeste par des rougeurs, un érythème persistant, et parfois des papulopustules et une rhinophyma."},
+{cat:'bio',q:"Les télangiectasies sont :",type:'mcq',choices:["De petits vaisseaux superficiels dilatés visibles à la surface de la peau","Des taches pigmentées brunes","Des tumeurs bénignes sous-cutanées","Des lésions acnéiques"],answer:0,expl:"Les télangiectasies sont des dilatations permanentes de petits vaisseaux (capillaires, artérioles, veinules) dans le derme superficiel, visibles par transparence à travers l'épiderme."},
+{cat:'bio',q:"L'hyaluronate de sodium en cosmétique est principalement utilisé pour son action :",type:'mcq',choices:["Hydratante et filmogène","Antifongique","Colorante","Conservatrice"],answer:0,expl:"L'hyaluronate de sodium (forme sodique de l'acide hyaluronique) est un actif hydratant très puissant, retenant l'eau et créant un film hydratant à la surface de la peau."},
+{cat:'bio',q:"L'érythème cutané disparaît à la vitropression car :",type:'mcq',choices:["Il est dû à une vasodilatation des capillaires (sang chassé par la pression)","Il est dû à un dépôt de pigments","Il est lié à une infection","Il est permanent"],answer:0,expl:"L'érythème est une rougeur par vasodilatation des capillaires dermiques. La pression (vitropression) chasse le sang hors des capillaires, faisant disparaître temporairement la rougeur : vitropression positive = érythème simple, non purpurique."},
+{cat:'bio',q:"La nutrition et la qualité de la peau : les oméga-3 jouent un rôle dans :",type:'mcq',choices:["Le maintien de l'intégrité de la barrière cutanée et la réduction de l'inflammation","L'augmentation de la production de mélanine","L'accélération de la kératinisation","La stimulation des glandes sébacées"],answer:0,expl:"Les acides gras oméga-3 (EPA, DHA) sont des composants essentiels des membranes cellulaires cutanées. Ils ont un effet anti-inflammatoire et participent à l'intégrité de la barrière lipidique."},
+
+// COSMÉTOLOGIE 71-140
+{cat:'cosm',q:"Le règlement européen n°1223/2009 relatif aux produits cosmétiques est appliqué depuis :",type:'mcq',choices:["Juillet 2013","Janvier 2009","Janvier 2000","Mars 2015"],answer:0,expl:"Le règlement (CE) n°1223/2009 est entré en application le 11 juillet 2013 dans toute l'UE. Il remplace la directive 76/768/CE et définit les obligations des fabricants et la sécurité des produits."},
+{cat:'cosm',q:"La définition réglementaire d'un produit cosmétique est :",type:'mcq',choices:["Toute substance destinée à être mise en contact avec les parties superficielles du corps à des fins de nettoyage, parfum, embellissement ou protection","Tout médicament à usage topique","Tout produit chimique appliqué sur la peau","Tout produit vendu en pharmacie"],answer:0,expl:"Un cosmétique est défini comme toute substance ou mélange destiné à être mis en contact avec les parties superficielles du corps (peau, cheveux, ongles, lèvres, muqueuses buccales) sans action médicale."},
+{cat:'cosm',q:"La liste INCI est :",type:'mcq',choices:["La nomenclature internationale des ingrédients cosmétiques obligatoire sur les étiquettes","Un label bio européen","Une certification de qualité ISO","Un registre des fabricants cosmétiques"],answer:0,expl:"INCI (International Nomenclature of Cosmetic Ingredients) est la nomenclature standardisée pour nommer les ingrédients cosmétiques. Elle est obligatoire sur tous les étiquetages européens."},
+{cat:'cosm',q:"Le DIP (Dossier d'Information sur le Produit) doit contenir :",type:'mcq',choices:["Description du produit, formule, évaluation de sécurité, preuves d'efficacité, données de fabrication","Uniquement la liste des ingrédients","Uniquement les tests dermatologiques","Le prix de revient uniquement"],answer:0,expl:"Le DIP est un dossier obligatoire pour chaque cosmétique, comprenant : description, formulation complète, évaluation de sécurité par un toxicologue, méthodes de fabrication, preuves d'efficacité et données microbiologiques."},
+{cat:'cosm',q:"Les produits cosmétiques 'bio' en Europe sont réglementés par :",type:'mcq',choices:["Des certifications privées (COSMOS, Ecocert, Natrue) car il n'existe pas de réglementation officielle","Le règlement 1223/2009 spécifiquement","Une directive européenne dédiée","La pharmacopée européenne"],answer:0,expl:"Il n'existe pas de réglementation européenne officielle définissant les cosmétiques bio ou naturels. Ce sont des labels privés (COSMOS-standard, Ecocert, Natrue) qui définissent leurs critères."},
+{cat:'cosm',q:"Les tensioactifs dans un produit cosmétique ont pour fonction principale :",type:'mcq',choices:["Réduire la tension superficielle et permettre le mélange eau/huile","Augmenter uniquement la viscosité","Colorer le produit","Conserver le produit contre les bactéries"],answer:0,expl:"Les tensioactifs sont des molécules amphiphiles qui réduisent la tension superficielle, permettant le mélange eau/huile et le nettoyage par émulsification des salissures lipidiques."},
+{cat:'cosm',q:"Une émulsion H/E (Huile dans Eau) est :",type:'mcq',choices:["De l'huile dispersée en gouttelettes dans une phase aqueuse continue","De l'eau dispersée dans de l'huile","Un mélange homogène eau/huile","Un gel huileux"],answer:0,expl:"Une émulsion H/E (O/W : oil in water) a une phase aqueuse continue avec des gouttelettes d'huile dispersées. Elle est légère, non grasse, à rinçage facile. Utilisée pour les peaux normales à mixtes."},
+{cat:'cosm',q:"Une émulsion E/H (Eau dans Huile) est :",type:'mcq',choices:["De l'eau dispersée en gouttelettes dans une phase huileuse continue","De l'huile dispersée dans l'eau","Un sérum aqueux léger","Une lotion hydroalcoolique"],answer:0,expl:"Une émulsion E/H (W/O : water in oil) a une phase huileuse continue. Elle est plus riche, plus occlusive et nourrissante. Utilisée pour les peaux sèches et certains produits solaires."},
+{cat:'cosm',q:"Les céramides en cosmétologie sont utilisés pour :",type:'mcq',choices:["Restaurer la barrière lipidique de la couche cornée","Absorber les UV","Parfumer le produit","Augmenter la viscosité de la formule"],answer:0,expl:"Les céramides (lipides naturellement présents dans la couche cornée) renforcent et restaurent la barrière cutanée en comblant les déficits lipidiques intercornéocytaires, réduisant la TEWL."},
+{cat:'cosm',q:"L'indice HLB (Hydrophilic-Lipophilic Balance) d'un tensioactif sert à :",type:'mcq',choices:["Choisir le type d'émulsion à préparer (H/E ou E/H)","Mesurer le pH du produit","Évaluer la toxicité du tensioactif","Déterminer la date de péremption"],answer:0,expl:"L'indice HLB quantifie le caractère hydrophile ou lipophile d'un tensioactif. HLB 8-18 → émulsionnant H/E préféré ; HLB 3-8 → émulsionnant E/H préféré."},
+{cat:'cosm',q:"Un gel cosmétique est une forme galénique :",type:'mcq',choices:["Monophasique, base aqueuse gélifiée par un polymère","Biphasique huile/eau en suspension","Solide et compact","Poudre dispersée dans l'eau"],answer:0,expl:"Un gel est une forme monophasique constituée d'eau gélifiée par un agent gélifiant (carbomère, gomme xanthane, hydroxyéthylcellulose). Texture légère sans corps gras, adaptée aux peaux mixtes à grasses."},
+{cat:'cosm',q:"La conservation d'un cosmétique est assurée principalement par :",type:'mcq',choices:["Les conservateurs chimiques et une formulation adaptée (pH, activité eau)","Le parfum uniquement","La couleur du flacon","La texture épaisse du produit"],answer:0,expl:"La conservation repose sur des conservateurs chimiques (phénoxyéthanol, parabènes, acide benzoïque) combinés à une formulation optimisée : pH adapté, faible activité de l'eau (aw)."},
+{cat:'cosm',q:"Le symbole PAO (Period After Opening) indique :",type:'mcq',choices:["La durée d'utilisation optimale après ouverture du flacon","La date de fabrication","La date de péremption absolue","Le numéro du lot de fabrication"],answer:0,expl:"Le PAO (pot ouvert + nombre de mois) indique la durée pendant laquelle le produit reste sûr et efficace après première ouverture. Obligatoire pour les produits de durabilité > 30 mois."},
+{cat:'cosm',q:"Le conditionnement primaire d'un produit cosmétique est :",type:'mcq',choices:["Le contenant en contact direct avec le produit (flacon, tube, pot)","La boîte en carton extérieure","L'étiquette du produit","La notice d'utilisation"],answer:0,expl:"Le conditionnement primaire est le contenant directement en contact avec le produit. Il doit être compatible avec la formule pour éviter toute interaction (migration de substances, adsorption d'actifs)."},
+{cat:'cosm',q:"Le test challenge (ISO 11930) évalue :",type:'mcq',choices:["L'efficacité du système conservateur face à une contamination microbienne intentionnelle","La stabilité de la couleur du produit","La texture et la viscosité","L'efficacité des filtres UV"],answer:0,expl:"Le challenge test consiste à inoculer délibérément le produit avec des micro-organismes cibles (Pseudomonas, Staphylococcus, Candida, Aspergillus) pour vérifier l'efficacité du conservateur."},
+{cat:'cosm',q:"Les filtres UV dans les produits solaires peuvent être :",type:'mcq',choices:["Organiques (absorbent les UV) ou minéraux (TiO₂, ZnO qui réfléchissent)","Uniquement organiques","Uniquement minéraux","Des conservateurs adaptés"],answer:0,expl:"Les filtres UV organiques (avobenzone, octocrylène) absorbent les UV et les convertissent en chaleur. Les minéraux (TiO₂, ZnO) réfléchissent et diffusent les UV. Les deux types peuvent être combinés."},
+{cat:'cosm',q:"La pénétration cutanée des actifs cosmétiques se fait principalement par :",type:'mcq',choices:["La voie intercellulaire (entre cornéocytes) et la voie folliculaire","La voie transcellulaire uniquement","La voie sanguine uniquement","L'absorption gastrique"],answer:0,expl:"Les actifs pénètrent principalement par voie intercellulaire (à travers les lipides entre les cornéocytes) et voie annexielle (follicules pilo-sébacés). La voie transcellulaire est secondaire."},
+{cat:'cosm',q:"La règle des 500 Daltons stipule que :",type:'mcq',choices:["Seules les molécules de poids moléculaire < 500 Da pénètrent efficacement la barrière cutanée","Les molécules de 500 Da ou plus pénètrent mieux","Le poids moléculaire n'influence pas la pénétration","Seules les molécules > 1000 Da pénètrent"],answer:0,expl:"La règle des 500 Da stipule que les molécules de poids moléculaire < 500 Da peuvent traverser la barrière cutanée. Au-dessus, la pénétration percutanée est très limitée."},
+{cat:'cosm',q:"Le rétinol en cosmétologie agit principalement en :",type:'mcq',choices:["Stimulant la production de collagène et accélérant le renouvellement cellulaire","Absorbant les UV nocifs","Conservant le produit cosmétique","Parfumant et colorant la peau"],answer:0,expl:"Le rétinol (précurseur de l'acide rétinoïque) stimule la production de collagène, accélère le renouvellement kératinocytaire et réduit les ridules. C'est l'un des actifs anti-âge les mieux documentés."},
+{cat:'cosm',q:"La niacinamide (vitamine B3) est utilisée pour :",type:'mcq',choices:["Réguler le sébum, réduire les pores et les taches pigmentaires","Uniquement comme conservateur","Comme filtre UV principal","Comme parfum naturel"],answer:0,expl:"La niacinamide a de multiples bénéfices : régulation sébum, réduction pores dilatés, action sur hyperpigmentations (inhibe le transfert mélanosomique), effet anti-inflammatoire et renforcement barrière."},
+{cat:'cosm',q:"Les AHA (Alpha Hydroxy Acids) agissent en :",type:'mcq',choices:["Dissolvant les liaisons entre cornéocytes et favorisant la desquamation chimique","Absorbant les UV nocifs","Hydratant par effet occlusif","Stimulant uniquement les fibroblastes"],answer:0,expl:"Les AHA (acide glycolique, lactique, mandélique) désorganisent les desmosomes en couche cornée et abaissent le pH cutané, favorisant l'exfoliation et le renouvellement cellulaire."},
+{cat:'cosm',q:"Un tensioactif anionique comme le Sodium Lauryl Sulfate (SLS) est :",type:'mcq',choices:["Un détergent puissant potentiellement irritant pour les peaux sensibles","Très doux et non irritant","Un filtre UV approuvé","Un actif hydratant majeur"],answer:0,expl:"Le SLS est un tensioactif anionique très puissant utilisé dans les shampoings et gels moussants. Son fort pouvoir nettoyant peut perturber la barrière cutanée et être irritant pour les peaux sensibles."},
+{cat:'cosm',q:"Les tests sur animaux pour les cosmétiques en Europe sont interdits depuis :",type:'mcq',choices:["2004 pour les tests finaux et 2013 pour la commercialisation de produits testés","Uniquement depuis 2020","Seulement depuis 1990","Jamais interdits en Europe"],answer:0,expl:"En Europe : interdiction des tests sur animaux des produits finis depuis 2004, des ingrédients depuis 2009, et interdiction de commercialisation de produits testés sur animaux depuis mars 2013."},
+{cat:'cosm',q:"Les nanoparticules dans les cosmétiques doivent être signalées :",type:'mcq',choices:["Sur l'étiquette avec la mention '[nano]' après le nom INCI de l'ingrédient","Uniquement dans le DIP interne","Interdites en totalité en Europe","Soumises à approbation médicale préalable"],answer:0,expl:"Selon le règlement 1223/2009, les ingrédients sous forme de nanomatériaux doivent être clairement indiqués sur l'étiquette avec [nano] après leur nom INCI."},
+{cat:'cosm',q:"Le portail CPNP sert à :",type:'mcq',choices:["Notifier les produits cosmétiques avant leur mise sur le marché européen","Vendre les produits en ligne","Certifier les produits bio","Tester l'efficacité des produits"],answer:0,expl:"Le CPNP (Cosmetic Products Notification Portal) est le portail européen obligatoire sur lequel la Personne Responsable notifie chaque produit avant sa mise sur le marché dans l'UE."},
+{cat:'cosm',q:"Un masque à l'argile agit principalement par :",type:'mcq',choices:["Adsorption des impuretés et du sébum grâce aux propriétés absorbantes de l'argile","Hydratation intense en profondeur","Exfoliation mécanique puissante","Protection UV élevée"],answer:0,expl:"Les argiles (kaolin, argile verte, bentonite) ont une grande capacité d'adsorption : elles captent les impuretés, l'excès de sébum et les toxines grâce à leur structure microporeuse chargée."},
+{cat:'cosm',q:"Les allergènes odorants doivent être déclarés sur l'étiquette d'un produit sans rinçage si leur concentration dépasse :",type:'mcq',choices:["0,001%","1%","0,1%","Toujours, quelle que soit la concentration"],answer:0,expl:"La réglementation impose la déclaration des allergènes de contact odorants au-delà de 0,001% dans les produits sans rinçage (leave-on) et 0,01% dans les produits à rincer (rinse-off)."},
+{cat:'cosm',q:"La fabrication d'une émulsion à chaud consiste à :",type:'mcq',choices:["Chauffer séparément les phases huileuse et aqueuse à 70-80°C puis mélanger sous agitation","Mélanger toutes les matières à froid uniquement","Chauffer uniquement la phase aqueuse","Utiliser un ultrasonateur uniquement"],answer:0,expl:"Le procédé à chaud : fontes séparées des deux phases (70-80°C), puis versement de la phase dispersée dans la phase continue sous agitation. Le refroidissement sous agitation donne la texture finale."},
+{cat:'cosm',q:"Le coefficient de partage logP d'un actif indique :",type:'mcq',choices:["Son caractère lipophile (logP élevé) ou hydrophile (logP bas/négatif)","Sa solubilité dans l'eau uniquement","Sa toxicité cutanée","Son odeur caractéristique"],answer:0,expl:"Le logP (lipophilie/hydrophilie) est un indicateur de pénétration cutanée. Un logP entre 1 et 3 est optimal. LogP > 3 : très lipophile, accumulation stratum corneum ; LogP < 1 : trop hydrophile."},
+{cat:'cosm',q:"La saponification est :",type:'mcq',choices:["La réaction d'un corps gras avec une base forte donnant savon et glycérine","La dissolution d'un sel dans l'eau","La polymérisation d'acides gras","L'émulsification naturelle d'une huile"],answer:0,expl:"La saponification est la réaction entre un ester (triglycéride) et une base (NaOH → savon dur, KOH → savon mou) qui produit des sels d'acides gras (savon) et de la glycérine."},
+{cat:'cosm',q:"Le contrôle microbiologique du produit fini vérifie :",type:'mcq',choices:["L'absence de germes pathogènes et une charge totale dans les limites réglementaires","L'efficacité des actifs cosmétiques","La viscosité et la texture","La couleur et l'odeur uniquement"],answer:0,expl:"Le contrôle microbiologique vérifie l'absence de Pseudomonas aeruginosa, Staphylococcus aureus, Candida albicans, E. coli, et que la charge totale en aérobies (CTAM) est dans les limites acceptables (ISO 17516)."},
+{cat:'cosm',q:"Les FPS > 50 sont étiquetés en Europe :",type:'mcq',choices:["FPS 50+ selon la recommandation européenne","FPS exact jusqu'à 100","FPS maximum 30 autorisé en Europe","Sans indication de FPS pour ces produits"],answer:0,expl:"La recommandation 2006/647/CE limite l'affichage à 'FPS 50+' pour les produits de très haute protection car les mesures au-delà de 50 manquent de reproductibilité suffisante."},
+{cat:'cosm',q:"La viscosité d'une crème peut être augmentée par :",type:'mcq',choices:["L'ajout de gélifiants (carbomère, gomme xanthane) ou de cires","L'ajout d'eau en grande quantité","La diminution de la température uniquement","L'ajout de solvants polaires"],answer:0,expl:"La viscosité d'une émulsion est modulée par les agents épaississants (carbomères, gommes naturelles, argiles) et la phase huileuse (cires, corps gras solides augmentent la consistance)."},
+{cat:'cosm',q:"Les colorants cosmétiques autorisés sont listés dans :",type:'mcq',choices:["L'annexe IV du règlement 1223/2009","L'annexe I uniquement","Une réglementation alimentaire directement","Aucune liste spécifique en Europe"],answer:0,expl:"L'annexe IV du règlement 1223/2009 liste les colorants autorisés dans les cosmétiques avec leurs conditions d'utilisation (zones d'application, concentrations maximales, restrictions)."},
+{cat:'cosm',q:"Un produit cosmétique leave-on (sans rinçage) est :",type:'mcq',choices:["Un produit destiné à rester sur la peau après application (crème, sérum, fond de teint)","Un produit à rincer systématiquement","Un produit capillaire uniquement","Un produit à usage unique"],answer:0,expl:"Les produits leave-on (sans rinçage) restent sur la peau après application. Les concentrations d'allergènes sont plus strictement réglementées car l'exposition cutanée est prolongée."},
+{cat:'cosm',q:"L'ionophorèse cosmétique utilise :",type:'mcq',choices:["Un courant galvanique pour transporter des actifs ionisés dans la peau par répulsion électrostatique","Un courant alternatif haute fréquence pour chauffer les tissus","Des ultrasons pour ouvrir la barrière cutanée","Un champ magnétique pour attirer les actifs"],answer:0,expl:"L'ionophorèse exploite la répulsion électrostatique : ions positifs repoussés par l'anode (+) vers la profondeur, ions négatifs par la cathode (-). Cela favorise la pénétration des actifs ionisés."},
+{cat:'cosm',q:"L'acide hyaluronique de faible poids moléculaire en cosmétique pénètre :",type:'mcq',choices:["Mieux dans la peau que celui de haut poids moléculaire","Moins bien que le haut poids moléculaire","Identiquement quel que soit son poids moléculaire","Uniquement dans le derme"],answer:0,expl:"L'acide hyaluronique de bas poids moléculaire (< 50 kDa) pénètre plus facilement dans les couches cutanées profondes. Celui de haut poids moléculaire forme un film hydratant en surface."},
+{cat:'cosm',q:"Le phénoxyéthanol est :",type:'mcq',choices:["Un conservateur cosmétique à concentration maximale de 1% en Europe","Un filtre UV organique","Un tensioactif doux","Un colorant réglementé"],answer:0,expl:"Le phénoxyéthanol est un conservateur antimicrobien très utilisé en remplacement des parabènes, avec une concentration maximale réglementée à 1% dans les formulations européennes."},
+{cat:'cosm',q:"La forme galénique 'lotion' se caractérise par :",type:'mcq',choices:["Un liquide fluide, généralement aqueux ou hydroalcoolique","Une texture épaisse et riche","Un gel solide","Une poudre compressée"],answer:0,expl:"Une lotion est une préparation liquide et fluide (eau, alcool, actifs) de texture légère, facile à étaler et à absorption rapide. Utilisée pour les peaux grasses ou comme tonique/après-rasage."},
+{cat:'cosm',q:"L'analyse organoleptique d'un cosmétique évalue :",type:'mcq',choices:["L'aspect visuel, l'odeur, la couleur et la texture perçus par les sens","La concentration en conservateurs","La charge microbienne","Le pH uniquement"],answer:0,expl:"Les contrôles organoleptiques (aspect, couleur, odeur, texture, étalement) font partie du contrôle qualité en fin de production. Ils permettent de détecter toute dérive par rapport au produit de référence."},
+{cat:'cosm',q:"Le règlement 1223/2009 impose que l'étiquette du produit cosmétique mentionne obligatoirement :",type:'mcq',choices:["La liste INCI, le contenu net, la DDM ou PAO, les précautions d'emploi, le nom de la PR","Uniquement le prix et le contenu net","Uniquement les ingrédients actifs","Uniquement la date de fabrication"],answer:0,expl:"L'étiquetage obligatoire comprend : nom et adresse de la Personne Responsable, contenu nominal, DDM ou PAO, numéro de lot, précautions d'emploi, fonction du produit, liste INCI des ingrédients."},
+{cat:'cosm',q:"Les émulsifiants (tensioactifs émulsionnants) sont placés :",type:'mcq',choices:["À l'interface entre la phase aqueuse et la phase huileuse pour stabiliser l'émulsion","Uniquement dans la phase aqueuse","Uniquement dans la phase huileuse","Dans le conditionnement primaire"],answer:0,expl:"Les émulsifiants sont des molécules amphiphiles qui s'orientent à l'interface eau/huile, réduisant la tension interfaciale et stabilisant les gouttelettes de la phase dispersée."},
+{cat:'cosm',q:"La crème de type W/O (eau dans huile) est :",type:'mcq',choices:["Plus nourrissante et occlusive, adaptée aux peaux très sèches","Plus légère et fraîche que la H/E","Un gel aqueux léger","Identique à l'émulsion H/E"],answer:0,expl:"La crème W/O (eau dans huile) a une phase continue huileuse qui crée un effet occlusif, ralentit la TEWL et nourrit intensément. Idéale pour peaux sèches à très sèches, peaux atopiques ou soins hivernaux."},
+
+// PHYSIQUE-CHIMIE 141-210
+{cat:'phys',q:"Un atome est constitué de :",type:'mcq',choices:["Un noyau (protons + neutrons) entouré d'électrons","Uniquement de protons et d'électrons","Uniquement d'électrons en orbite","Des molécules liées ensemble"],answer:0,expl:"L'atome est l'unité de base de la matière : noyau central (protons chargés + et neutrons neutres) entouré d'un nuage d'électrons chargés -. Le nombre de protons = numéro atomique Z."},
+{cat:'phys',q:"Une liaison hydrogène se forme entre :",type:'mcq',choices:["Un H lié à N, O ou F et un atome électronégatif voisin","Deux atomes de carbone","Deux ions métalliques","Un proton et un neutron"],answer:0,expl:"La liaison hydrogène est une interaction entre un hydrogène lié à un atome très électronégatif (N, O, F) et un autre atome électronégatif voisin. Elle explique la cohésion de l'eau et les propriétés des biomolécules."},
+{cat:'phys',q:"Le pH d'une solution acide est :",type:'mcq',choices:["Inférieur à 7","Égal à 7","Supérieur à 7","Toujours égal à 0"],answer:0,expl:"Le pH mesure la concentration en ions H⁺. pH < 7 = solution acide (excès d'ions H⁺) ; pH = 7 = neutre ; pH > 7 = basique (excès d'ions OH⁻). L'eau pure a un pH = 7 à 25°C."},
+{cat:'phys',q:"La loi d'Ohm : la tension U est égale à :",type:'mcq',choices:["U = R × I","U = I / R","U = R / I","U = R + I"],answer:0,expl:"La loi d'Ohm stipule U = R × I, où U est la tension (Volts), R la résistance (Ohms Ω) et I l'intensité (Ampères A). C'est la relation fondamentale de l'électricité."},
+{cat:'phys',q:"L'unité de la résistance électrique est :",type:'mcq',choices:["L'ohm (Ω)","Le volt (V)","L'ampère (A)","Le watt (W)"],answer:0,expl:"La résistance électrique (R) s'exprime en ohms (Ω). Plus la résistance est élevée, moins le courant peut circuler facilement pour une tension donnée (U=RI)."},
+{cat:'phys',q:"La puissance électrique est calculée par :",type:'mcq',choices:["P = U × I","P = U / I","P = U + I","P = U × R"],answer:0,expl:"La puissance électrique P (watts W) = U (volts) × I (ampères). On peut aussi écrire P = R × I² ou P = U²/R. La puissance représente l'énergie électrique consommée par unité de temps."},
+{cat:'phys',q:"L'effet Joule correspond à :",type:'mcq',choices:["L'échauffement d'un conducteur parcouru par un courant électrique","La production de lumière par un courant","La décomposition d'une solution par électrolyse","L'attraction magnétique d'un conducteur"],answer:0,expl:"L'effet Joule est la dissipation d'énergie électrique sous forme de chaleur dans un conducteur résistif : Q = R × I² × t. Il est utilisé dans la thermothérapie, les bistouris électriques et les résistances chauffantes."},
+{cat:'phys',q:"La classe II de protection électrique des appareils correspond à :",type:'mcq',choices:["Une double isolation sans mise à la terre obligatoire","Une mise à la terre obligatoire","Une isolation simple avec terre","Un fonctionnement uniquement sur pile"],answer:0,expl:"Les appareils de classe II ont une double isolation (principale + supplémentaire), éliminant le besoin de mise à la terre. Identifiés par le symbole □ (carré dans un carré). Sécurité indépendante du réseau."},
+{cat:'phys',q:"Le courant galvanique en esthétique est :",type:'mcq',choices:["Un courant continu de faible intensité utilisé pour l'ionophorèse et la désincrustation","Un courant alternatif haute fréquence","Un courant pulsé sinusoïdal","Un courant de basse fréquence alternatif"],answer:0,expl:"Le courant galvanique (courant continu = DC) de faible intensité (< 1 mA/cm²) est utilisé pour l'ionophorèse (transport d'actifs ionisés) et la désincrustation (ramollissement des comédons par anode)."},
+{cat:'phys',q:"Les ultrasons utilisés en esthétique ont une fréquence :",type:'mcq',choices:["Supérieure à 20 000 Hz (20 kHz) - inaudible","Entre 20 Hz et 20 kHz - audible","Inférieure à 20 Hz - infrason","Visible à l'œil nu"],answer:0,expl:"Les ultrasons sont des ondes acoustiques de fréquence > 20 kHz, inaudibles. En esthétique, les fréquences utilisées varient de 1 MHz à 3 MHz pour différentes profondeurs d'action."},
+{cat:'phys',q:"L'effet mécanique des ultrasons sur les tissus est appelé :",type:'mcq',choices:["La cavitation","L'effet Joule","La photolyse","L'électrolyse"],answer:0,expl:"La cavitation est l'effet mécanique des ultrasons créant des microbulles dans les tissus. Ces bulles oscillent et créent des pressions locales intenses pouvant déstructurer les membranes cellulaires."},
+{cat:'phys',q:"Le laser se caractérise par :",type:'mcq',choices:["Une lumière monochromatique, cohérente et collimatée","Une lumière blanche diffuse","Une lumière infrarouge uniquement","Un rayonnement ionisant"],answer:0,expl:"LASER = Light Amplification by Stimulated Emission of Radiation. Rayonnement monochromatique (une longueur d'onde), cohérent (ondes en phase) et collimaté (faisceau parallèle non divergent)."},
+{cat:'phys',q:"Le principe de photothermie sélective repose sur :",type:'mcq',choices:["Sélectionner une longueur d'onde absorbée spécifiquement par le chromophore cible","Utiliser le laser le plus puissant disponible","Appliquer sur toute la peau sans sélection","Chauffer les tissus le plus possible"],answer:0,expl:"La photothermie sélective (Anderson 1983) : longueur d'onde absorbée sélectivement par la cible (mélanine, hémoglobine) + durée d'impulsion adaptée → destruction sélective sans dommages environnants."},
+{cat:'phys',q:"La thermothérapie désigne :",type:'mcq',choices:["L'application de chaleur à des fins thérapeutiques ou esthétiques","L'application de froid thérapeutique","L'utilisation du laser UV","L'application de courants électriques pulsés"],answer:0,expl:"La thermothérapie regroupe toutes les techniques utilisant la chaleur (infrarouges, ultrasons, radiofréquences, paraffine, argile chauffée) pour améliorer la circulation, détendre et faciliter la pénétration des actifs."},
+{cat:'phys',q:"La cryothérapie utilise le froid pour :",type:'mcq',choices:["Réduire l'inflammation, la douleur et stimuler la circulation de retour","Augmenter la température des tissus","Stimuler la production de mélanine","Détendre les muscles par chaleur"],answer:0,expl:"La cryothérapie (glace, azote liquide, Cryo6) provoque une vasoconstriction puis vasodilatation réactionnelle, réduit l'inflammation et la douleur. La cryolipolyse utilise le froid pour provoquer l'apoptose des adipocytes."},
+{cat:'phys',q:"Les radiofréquences en esthétique agissent principalement sur :",type:'mcq',choices:["Le derme et l'hypoderme par échauffement profond stimulant la collagénèse","L'épiderme superficiel uniquement","La mélanine cutanée","Les bactéries cutanées directement"],answer:0,expl:"Les radiofréquences (300 kHz - 300 MHz) chauffent le derme (55-65°C) et l'hypoderme par résistance tissulaire, stimulant la néo-collagénèse et la rétraction des fibres existantes (effet tenseur)."},
+{cat:'phys',q:"La concentration massique d'une solution s'exprime en :",type:'mcq',choices:["g/L (grammes de soluté par litre de solution)","mol/L","g/mol","mg/dL uniquement"],answer:0,expl:"La concentration massique C = m/V s'exprime en g/L. La concentration molaire C = n/V s'exprime en mol/L. 1 mol/L correspond à une mole de soluté dans 1 litre de solution."},
+{cat:'phys',q:"L'oxydation d'une espèce chimique correspond à :",type:'mcq',choices:["Une perte d'électrons (augmentation du degré d'oxydation)","Un gain d'électrons","Une perte de protons","Un gain de protons uniquement"],answer:0,expl:"Mnémotechnique OILRIG : Oxidation Is Loss (of electrons), Reduction Is Gain (of electrons). L'oxydation = perte d'électrons = augmentation du nombre d'oxydation de l'espèce."},
+{cat:'phys',q:"Le peroxyde d'hydrogène (H₂O₂) est utilisé en cosmétique/capillaire comme :",type:'mcq',choices:["Oxydant pour la décoloration et les colorations d'oxydation","Conservateur uniquement","Émollient cutané","Filtre UV minéral"],answer:0,expl:"H₂O₂ (eau oxygénée) est un puissant oxydant utilisé pour décolorer les cheveux (oxydation des mélanines) et comme révélateur dans les colorations d'oxydation (réaction avec précurseurs de colorants)."},
+{cat:'phys',q:"Le pH de l'eau pure à 25°C est :",type:'mcq',choices:["7","6","8","5"],answer:0,expl:"L'eau pure est neutre : pH = 7 à 25°C. Elle contient des concentrations égales d'ions H⁺ et OH⁻ (10⁻⁷ mol/L chacun). La constante de dissociation : Ke = [H⁺][OH⁻] = 10⁻¹⁴."},
+{cat:'phys',q:"La dureté de l'eau est due à la présence de :",type:'mcq',choices:["Ions calcium (Ca²⁺) et magnésium (Mg²⁺)","Ions sodium (Na⁺) uniquement","Chlore dissous","Fluor ajouté"],answer:0,expl:"La dureté (titre hydrométrique TH) est liée à la teneur en ions Ca²⁺ et Mg²⁺. Une eau dure forme du calcaire (tartre) et réduit l'efficacité des détergents et conservateurs."},
+{cat:'phys',q:"La fréquence du courant alternatif du réseau électrique en France est :",type:'mcq',choices:["50 Hz","60 Hz","100 Hz","50 kHz"],answer:0,expl:"Le courant alternatif du réseau électrique français (et européen) a une fréquence de 50 Hz et une tension efficace de 230 V. Les USA utilisent 60 Hz / 120 V."},
+{cat:'phys',q:"Le courant de haute fréquence (HF) en esthétique a un effet :",type:'mcq',choices:["Thermique, antibactérien (ozone) et cicatrisant","Uniquement relaxant musculaire","Exfoliant mécanique","Décolorant cutané"],answer:0,expl:"Le courant HF (300 kHz - 3 MHz) génère chaleur par effet Joule. Sur électrode de verre (argon/néon), il produit de l'ozone et des UV bactéricides. Effets : thermique, bactéricide, cicatrisant."},
+{cat:'phys',q:"Le spectre visible de la lumière s'étend approximativement de :",type:'mcq',choices:["380 nm (violet) à 780 nm (rouge)","100 à 380 nm","780 à 3000 nm","0 à 100 nm"],answer:0,expl:"Le spectre visible s'étend de ~380 nm (violet) à ~780 nm (rouge). En dessous = UV ; au-dessus = infrarouge. Les photons de courte longueur d'onde (UV) sont plus énergétiques que ceux du rouge."},
+{cat:'phys',q:"La relation entre énergie d'un photon, constante de Planck et fréquence est :",type:'mcq',choices:["E = h × ν","E = h / ν","E = h + ν","E = ν / h"],answer:0,expl:"L'énergie d'un photon E = h × ν, où h = constante de Planck (6,626 × 10⁻³⁴ J·s) et ν = fréquence (Hz). Plus la fréquence est élevée (UV > visible > IR), plus le photon est énergétique."},
+{cat:'phys',q:"La solution tampon (buffer) maintient :",type:'mcq',choices:["Un pH stable lors d'ajout de petites quantités d'acide ou de base","Une température constante","Une viscosité constante","Une couleur stable du produit"],answer:0,expl:"Une solution tampon (mélange acide faible + base conjuguée) résiste aux variations de pH. Utilisée dans les formulations cosmétiques pour stabiliser le pH et dans les réactifs de laboratoire."},
+{cat:'phys',q:"La tension superficielle de l'eau est réduite par :",type:'mcq',choices:["Les tensioactifs (surfactants)","L'augmentation de la pression atmosphérique","Le refroidissement en dessous de 4°C","Les électrolytes forts uniquement"],answer:0,expl:"Les tensioactifs s'adsorbent à l'interface eau-air et réduisent la tension superficielle en interrompant les liaisons hydrogène entre molécules d'eau, permettant la mousse et l'émulsification."},
+{cat:'phys',q:"En esthétique, le microcourant utilise des intensités :",type:'mcq',choices:["Inférieures à 1 milliampère (microampères, μA)","Supérieures à 100 mA","De 1 à 10 ampères","Oscillant entre 50 Hz et 100 Hz"],answer:0,expl:"Le microcourant utilise des intensités très faibles (< 1 mA, typiquement 10-600 μA), proches des bioélectriques naturels de la peau. Effets : stimulation musculaire, synthèse d'ATP cellulaire."},
+{cat:'phys',q:"Les ondes ultrasonores sont des ondes :",type:'mcq',choices:["Mécaniques longitudinales nécessitant un milieu de propagation (eau, tissu)","Électromagnétiques comme la lumière","Transversales se propageant dans le vide","Sans besoin d'un milieu matériel"],answer:0,expl:"Les ultrasons sont des ondes mécaniques longitudinales (compressions-dépressions alternées) qui nécessitent un milieu matériel (eau, gel de contact). Ils ne se propagent pas dans le vide."},
+{cat:'phys',q:"La résistance électrique d'un conducteur augmente quand :",type:'mcq',choices:["Sa longueur augmente ou sa section transversale diminue","Sa longueur diminue","Sa section transversale augmente","Sa température diminue (pour les métaux)"],answer:0,expl:"Pour un conducteur métallique : R = ρ × L / S (ρ = résistivité, L = longueur, S = section). La résistance augmente avec la longueur et diminue avec la section. Elle augmente aussi avec la température."},
+{cat:'phys',q:"La relation entre longueur d'onde (λ), fréquence (ν) et vitesse de la lumière (c) est :",type:'mcq',choices:["c = λ × ν","c = λ / ν","c = λ + ν","λ = c + ν"],answer:0,expl:"La relation fondamentale des ondes électromagnétiques : c = λ × ν. Plus la longueur d'onde λ est petite (UV), plus la fréquence ν est grande et plus le rayonnement est énergétique."},
+{cat:'phys',q:"Un court-circuit est :",type:'mcq',choices:["Une connexion de très faible résistance entre deux points d'un circuit causant I très élevée","Une interruption du circuit électrique","Une très haute résistance dans le circuit","Une mise à la terre volontaire"],answer:0,expl:"Un court-circuit (R→0) entraîne, selon U=RI, un courant I→∞. Cela provoque une surchauffe extrême, risques d'incendie et d'électrocution. Protégé par fusibles et disjoncteurs."},
+{cat:'phys',q:"Le disjoncteur différentiel protège contre :",type:'mcq',choices:["Les fuites de courant vers la terre et les risques d'électrocution","Les courts-circuits uniquement","Les surtensions de tension","La surconsommation énergétique"],answer:0,expl:"Le disjoncteur différentiel détecte les courants de fuite vers la terre (déséquilibre entre courant entrant et sortant) et coupe instantanément le circuit, protégeant contre l'électrocution."},
+{cat:'phys',q:"L'appareil de classe I en protection électrique possède :",type:'mcq',choices:["Une mise à la terre comme protection supplémentaire","Une double isolation sans terre","Aucune protection électrique","Une alimentation sur pile uniquement"],answer:0,expl:"Les appareils de classe I ont une isolation simple et nécessitent une mise à la terre (fil de terre) pour évacuer les courants de défaut. Identifiés par le symbole de terre ⏚."},
+{cat:'phys',q:"La loi de Beer-Lambert stipule que l'absorbance d'une solution est :",type:'mcq',choices:["Proportionnelle à la concentration et à l'épaisseur traversée (A = ε × l × c)","Inversement proportionnelle à la concentration","Indépendante de la longueur d'onde","Inversement proportionnelle à l'épaisseur"],answer:0,expl:"La loi de Beer-Lambert : A = ε × l × c (ε = coefficient extinction molaire, l = chemin optique, c = concentration). Utilisée en spectrophotométrie pour doser les substances en solution."},
+{cat:'phys',q:"Les infrarouges (IR) en esthétique produisent principalement :",type:'mcq',choices:["Un effet thermique par absorption dans les tissus hydratés","Un effet de décoloration cutanée","Un effet antimicrobien UV","Un effet électrochimique ionique"],answer:0,expl:"Les infrarouges (λ > 780 nm) sont absorbés par l'eau tissulaire et convertis en chaleur (effet thermique). Utilisés pour réchauffer les muscles, améliorer la microcirculation et faciliter l'absorption des actifs."},
+{cat:'phys',q:"Le nombre d'Avogadro est :",type:'mcq',choices:["6,022 × 10²³ entités par mole","6,022 × 10¹² par mole","La charge d'un électron","La masse d'un proton en daltons"],answer:0,expl:"La constante d'Avogadro NA = 6,022 × 10²³ mol⁻¹ représente le nombre d'entités élémentaires (atomes, molécules) dans une mole de substance. Fondamentale pour les calculs en chimie."},
+{cat:'phys',q:"Le pH d'une solution de NaOH 0,01 mol/L est :",type:'input',answer:"12",acceptableAnswers:["12","pH 12","12.0","pH=12"],expl:"NaOH est une base forte → [OH⁻] = 0,01 = 10⁻² mol/L → pOH = 2 → pH = 14 - pOH = 14 - 2 = 12. (À 25°C : pH + pOH = 14)."},
+{cat:'phys',q:"La molarité d'une solution se calcule par :",type:'mcq',choices:["C = n/V (moles de soluté / volume en litres)","C = m/V (masse/volume)","C = m/M (masse/masse molaire)","C = M/V (masse molaire/volume)"],answer:0,expl:"La concentration molaire C = n/V, où n est le nombre de moles de soluté et V le volume de solution en litres. Le nombre de moles n = m/M (masse en g / masse molaire en g/mol)."},
+{cat:'phys',q:"L'effet piézoélectrique utilisé dans les générateurs d'ultrasons consiste en :",type:'mcq',choices:["La déformation mécanique d'un cristal soumis à un champ électrique alternatif","La production d'électricité par chauffage d'un cristal","L'émission de lumière par un cristal sous tension","La réfraction des ondes sonores dans un milieu"],answer:0,expl:"L'effet piézoélectrique inverse : un cristal (quartz, céramique PZT) se déforme mécaniquement quand un champ électrique alternatif lui est appliqué. Cette déformation à haute fréquence génère les ultrasons."},
+{cat:'phys',q:"La chromatographie HPLC est utilisée en cosmétologie pour :",type:'mcq',choices:["Identifier et doser les composants d'une formulation (conservateurs, actifs, parfums)","Mesurer la viscosité du produit","Tester l'efficacité des conservateurs (challenge test)","Mesurer le pH des émulsions"],answer:0,expl:"La HPLC (High Performance Liquid Chromatography) permet de séparer, identifier et quantifier les composants d'une formulation cosmétique complexe (parfums, conservateurs, colorants, actifs)."},
+{cat:'phys',q:"Un acide gras insaturé contient :",type:'mcq',choices:["Une ou plusieurs doubles liaisons C=C dans sa chaîne carbonée","Uniquement des liaisons simples C-C","Un noyau benzénique aromatique","Des liaisons ioniques"],answer:0,expl:"Les acides gras insaturés ont des doubles liaisons C=C. Mono-insaturés : oméga-9 (acide oléique). Poly-insaturés : oméga-3 (acide alpha-linolénique), oméga-6 (acide linoléique). Ils sont liquides à température ambiante."},
+{cat:'phys',q:"La règle de sécurité lors de la dilution d'un acide fort est :",type:'mcq',choices:["Verser toujours l'acide dans l'eau (jamais l'eau dans l'acide)","Verser l'eau dans l'acide rapidement","Mélanger à parts égales sans ordre","Chauffer préalablement l'acide"],answer:0,expl:"Règle de sécurité absolue : 'Acide dans l'eau, jamais l'inverse !' Verser l'eau dans un acide concentré provoque une réaction exothermique violente avec projections d'acide brûlant."},
+{cat:'phys',q:"La spectroscopie infrarouge (IR) permet d'identifier :",type:'mcq',choices:["Les groupes fonctionnels chimiques d'une molécule par leurs absorptions caractéristiques","La structure 3D complète d'une protéine","La charge électrique nette d'une molécule","La couleur d'une substance en solution"],answer:0,expl:"La spectroscopie IR mesure l'absorption de rayonnements IR par les liaisons chimiques. Chaque groupe fonctionnel (OH, C=O, NH, CH) absorbe à des fréquences caractéristiques permettant l'identification."},
+{cat:'phys',q:"L'indice d'iode d'une huile végétale mesure :",type:'mcq',choices:["Le degré d'insaturation (nombre de doubles liaisons C=C) de ses acides gras","Son acidité libre (indice d'acide)","Sa viscosité à 25°C","Sa teneur en antioxydants naturels"],answer:0,expl:"L'indice d'iode = g d'iode fixés par 100 g de corps gras. Plus il est élevé, plus l'huile est riche en acides gras insaturés (doubles liaisons). Classe les huiles : siccatives (élevé) ou non-siccatives (bas)."},
+{cat:'phys',q:"Le sel NaCl dissous dans l'eau se dissocie en :",type:'mcq',choices:["Ions Na⁺ et Cl⁻","Na et Cl atomiques","NaOH et HCl","Na₂O et Cl₂"],answer:0,expl:"Le chlorure de sodium (NaCl) est un électrolyte fort qui se dissocie totalement dans l'eau : NaCl → Na⁺ + Cl⁻. Cette dissociation augmente la conductivité électrique de la solution."},
+{cat:'phys',q:"La photodégradation d'un actif cosmétique peut être limitée par :",type:'mcq',choices:["Un emballage opaque, des antioxydants et des chélateurs dans la formule","L'augmentation du pH uniquement","L'ajout d'eau distillée","Un stockage à haute température"],answer:0,expl:"La photodégradation est limitée par : emballage opaque ou teinté, antioxydants (BHT, tocophérol, vitamine C), chélateurs (EDTA), et stockage à l'abri de la lumière et à basse température."},
+{cat:'phys',q:"La rhéologie étudie :",type:'mcq',choices:["L'écoulement et la déformation des matières (viscosité, texture, thixotropie)","La composition chimique des produits","La microbiologie des cosmétiques","Les réactions d'oxydoréduction"],answer:0,expl:"La rhéologie est la science de l'écoulement et de la déformation des matières. En cosmétique, elle caractérise la texture, l'étalement et la stabilité des émulsions (viscosité, limite d'écoulement, thixotropie)."},
+{cat:'phys',q:"Un galvanomètre mesure :",type:'mcq',choices:["De très faibles intensités de courant électrique (microampères à milliampères)","La tension électrique (volts)","La résistance du circuit","La fréquence d'un courant alternatif"],answer:0,expl:"Le galvanomètre est un instrument de mesure de très faibles intensités (μA à mA). Utilisé dans les appareils à courant galvanique pour contrôler précisément l'intensité délivrée au patient."},
+{cat:'phys',q:"La dilution est décrite par la relation :",type:'mcq',choices:["C₁ × V₁ = C₂ × V₂ (concentration × volume constant)","C₁ + V₁ = C₂ + V₂","C₁ / V₁ = C₂ / V₂","C₁ × C₂ = V₁ × V₂"],answer:0,expl:"La loi de conservation de la matière lors d'une dilution : n₁ = n₂, donc C₁ × V₁ = C₂ × V₂. Si on dilue 10 fois (V₂ = 10 V₁), la concentration est divisée par 10 (C₂ = C₁/10)."},
+{cat:'phys',q:"Le pH d'une solution s'obtient par la formule :",type:'input',answer:"-log[H+]",acceptableAnswers:["-log[H+]","-log(H+)","-log[H3O+]","pH=-log[H+]"],expl:"pH = -log[H⁺] = -log[H₃O⁺]. Plus la concentration en ions H⁺ est élevée, plus le pH est bas (solution acide). Par exemple : [H⁺] = 10⁻³ mol/L → pH = 3."},
+{cat:'phys',q:"La vitesse de la lumière dans le vide est d'environ :",type:'mcq',choices:["3 × 10⁸ m/s","3 × 10⁶ m/s","3 × 10¹⁰ m/s","300 m/s"],answer:0,expl:"La vitesse de la lumière dans le vide est c ≈ 3 × 10⁸ m/s (299 792 458 m/s). C'est la vitesse maximale atteignable selon la relativité restreinte d'Einstein."},
+{cat:'phys',q:"Un appareil électrique de classe III fonctionne :",type:'mcq',choices:["En très basse tension de sécurité (TBTS ≤ 50 V en AC, ≤ 120 V en DC)","En haute tension > 1000 V","En courant continu uniquement > 230 V","En courant alternatif industriel 400 V"],answer:0,expl:"Les appareils de classe III fonctionnent en très basse tension de sécurité (TBTS) : ≤ 50 V en courant alternatif ou ≤ 120 V en courant continu. Intrinsèquement sûrs, utilisés pour les appareils à piles ou alimentations isolées."},
+{cat:'phys',q:"L'électroporation cutanée crée des pores temporaires dans les membranes en utilisant :",type:'mcq',choices:["Des impulsions électriques brèves et intenses","Un courant galvanique continu faible","Un champ magnétique alternatif","Des ultrasons de haute puissance"],answer:0,expl:"L'électroporation crée des nanopores temporaires dans les membranes lipidiques par impulsions électriques courtes et intenses. Cela augmente considérablement la perméabilité cutanée aux macromolécules cosmétiques."},
+// ─── RevisIO 250 questions ────────────────────────────────────────────────────
+// BIO 83
+{cat:'bio',q:"Le film hydrolipidique est une émulsion constituée de :",type:'mcq',choices:["une phase aqueuse et une phase huileuse","uniquement de sueur","uniquement de sébum","d'eau et de kératine"],answer:0,expl:"Le FHL associe une phase aqueuse (sueur eccrine, eau de la PIE) et une phase huileuse (sébum, lipides kératinocytaires)."},
+{cat:'bio',q:"Donnez la valeur basse du pH physiologique de la surface cutanée.",type:'input',acceptableAnswers:["5.2","5,2","5.5","5,5"],expl:"Le pH cutané est acide, compris entre 5,2 et 5,6. Ce manteau acide fait barrage aux pathogènes."},
+{cat:'bio',q:"Quelle n'est PAS une fonction du film hydrolipidique ?",type:'mcq',choices:["Produire de la mélanine","Limiter la perte insensible en eau","Maintenir un pH acide","Lubrifier la couche cornée"],answer:0,expl:"La mélanine est produite par les mélanocytes de la couche basale, pas par le FHL."},
+{cat:'bio',q:"Quelle bactérie fait partie de la flore résidente (commensale) de la peau ?",type:'mcq',choices:["Staphylococcus epidermidis","Salmonella","Escherichia coli pathogène","Clostridium tetani"],answer:0,expl:"Staphylococcus epidermidis et Cutibacterium acnes sont des bactéries commensales protectrices."},
+{cat:'bio',q:"Comment la flore résidente protège-t-elle la peau ?",type:'mcq',choices:["Par compétition nutritive et spatiale","En produisant du collagène","En épaississant la couche cornée","En sécrétant de la mélanine"],answer:0,expl:"Les commensales occupent l'espace et consomment les nutriments, empêchant l'installation des pathogènes."},
+{cat:'bio',q:"Une dysbiose désigne :",type:'mcq',choices:["un déséquilibre du microbiote cutané","une infection virale","un excès de sébum","une desquamation rapide"],answer:0,expl:"La dysbiose est une rupture de l'équilibre du microbiote, qui favorise les infections."},
+{cat:'bio',q:"L'impétigo est une infection :",type:'mcq',choices:["bactérienne","virale","fongique","parasitaire"],answer:0,expl:"L'impétigo et le furoncle sont des infections bactériennes."},
+{cat:'bio',q:"L'herpès est une infection :",type:'mcq',choices:["virale","bactérienne","fongique","auto-immune"],answer:0,expl:"L'herpès et les verrues sont d'origine virale."},
+{cat:'bio',q:"Une mycose à Candida est une infection :",type:'mcq',choices:["fongique","bactérienne","virale","allergique"],answer:0,expl:"Les mycoses (Candida, dermatophytes) sont des infections fongiques."},
+{cat:'bio',q:"L'épiderme est un tissu :",type:'mcq',choices:["épithélial stratifié pavimenteux kératinisé","conjonctif vascularisé","adipeux","musculaire lisse"],answer:0,expl:"C'est un épithélium de revêtement stratifié, pavimenteux et kératinisé."},
+{cat:'bio',q:"L'épiderme est :",type:'mcq',choices:["totalement avasculaire","richement vascularisé","parcouru de gros vaisseaux","irrigué par des artères"],answer:0,expl:"L'épiderme est avasculaire : il est nourri par diffusion depuis le derme."},
+{cat:'bio',q:"En combien de jours s'effectue le renouvellement de l'épiderme ?",type:'input',acceptableAnswers:["28","21","21 a 28","21-28","24","25","26","27","22","23"],expl:"La kératinogenèse dure 21 à 28 jours, de la couche basale jusqu'à la desquamation."},
+{cat:'bio',q:"Combien de couches distinctes compte l'épiderme ?",type:'input',acceptableAnswers:["5","cinq"],expl:"Cinq couches : basale, épineuse, granuleuse, claire, cornée."},
+{cat:'bio',q:"La couche basale de l'épiderme est :",type:'mcq',choices:["l'assise germinative en mitose continue","la couche la plus superficielle","composée de cellules mortes","riche en adipocytes"],answer:0,expl:"La basale est l'assise germinative : ses cellules cubiques se divisent en permanence."},
+{cat:'bio',q:"Où se trouvent les mélanocytes ?",type:'mcq',choices:["dans la couche basale","dans la couche cornée","dans l'hypoderme","dans le derme réticulaire"],answer:0,expl:"Les mélanocytes siègent dans la couche basale et synthétisent les mélanines."},
+{cat:'bio',q:"Les deux types de mélanine sont :",type:'mcq',choices:["eumélanine et phéomélanine","kératine et élastine","collagène et réticuline","mélatonine et sérotonine"],answer:0,expl:"L'eumélanine (brune/noire) et la phéomélanine (jaune/rouge)."},
+{cat:'bio',q:"La cytocrinie désigne :",type:'mcq',choices:["le transfert de mélanine du mélanocyte aux kératinocytes","la mort cellulaire programmée","la sécrétion de sébum","la division des fibroblastes"],answer:0,expl:"La mélanine est transférée via les mélanosomes aux kératinocytes pour la photoprotection."},
+{cat:'bio',q:"Dans la couche épineuse, les kératinocytes sont reliés par des :",type:'mcq',choices:["desmosomes","synapses","jonctions neuromusculaires","pores"],answer:0,expl:"Les desmosomes assurent une cohésion mécanique forte entre kératinocytes."},
+{cat:'bio',q:"Les cellules de Langerhans assurent un rôle :",type:'mcq',choices:["immunitaire (sentinelles)","pigmentaire","de soutien mécanique","de sécrétion sébacée"],answer:0,expl:"Ce sont des cellules immunitaires présentatrices d'antigènes de l'épiderme."},
+{cat:'bio',q:"Les corps d'Odland de la couche granuleuse libèrent :",type:'mcq',choices:["les lipides du ciment intercellulaire","de la mélanine","du collagène","de la sueur"],answer:0,expl:"Ils libèrent par exocytose les lipides qui cimentent les cornéocytes."},
+{cat:'bio',q:"La couche claire (lucidum) est présente :",type:'mcq',choices:["sur les peaux épaisses (paumes et plantes)","sur tout le corps","sur le visage uniquement","dans le derme"],answer:0,expl:"Elle n'existe que sur les zones épaisses soumises aux frictions."},
+{cat:'bio',q:"Les cornéocytes de la couche cornée sont :",type:'mcq',choices:["des cellules mortes énucléées kératinisées","des cellules vivantes en mitose","des cellules pigmentaires","des cellules immunitaires"],answer:0,expl:"Ce sont des cellules mortes, sans noyau, fortement kératinisées."},
+{cat:'bio',q:"La desquamation correspond à :",type:'mcq',choices:["l'élimination des cornéocytes en surface","la production de mélanine","la division des fibroblastes","la sécrétion de sébum"],answer:0,expl:"C'est le détachement des cornéocytes, étape finale du renouvellement épidermique."},
+{cat:'bio',q:"La cellule centrale du derme est :",type:'mcq',choices:["le fibroblaste","le mélanocyte","l'adipocyte","le kératinocyte"],answer:0,expl:"Le fibroblaste synthétise collagène, élastine et glycosaminoglycanes."},
+{cat:'bio',q:"Le collagène assure surtout :",type:'mcq',choices:["la résistance mécanique à la traction","l'élasticité","la pigmentation","la thermorégulation"],answer:0,expl:"Le collagène donne la résistance ; l'élastine donne l'élasticité."},
+{cat:'bio',q:"L'élastine confère à la peau :",type:'mcq',choices:["son élasticité","sa pigmentation","sa résistance à la traction","son hydratation"],answer:0,expl:"L'élastine permet le retour à l'état initial après étirement."},
+{cat:'bio',q:"L'acide hyaluronique du derme assure principalement :",type:'mcq',choices:["la rétention d'eau et la turgescence","la résistance à la traction","la photoprotection","la desquamation"],answer:0,expl:"C'est un glycosaminoglycane très hydro-rétenteur de la substance fondamentale."},
+{cat:'bio',q:"Le derme papillaire contient surtout :",type:'mcq',choices:["des boucles capillaires et des récepteurs tactiles","des adipocytes","des cornéocytes","des mélanocytes"],answer:0,expl:"Le derme papillaire est riche en capillaires nutritifs et en récepteurs sensoriels."},
+{cat:'bio',q:"La cellule caractéristique de l'hypoderme est :",type:'mcq',choices:["l'adipocyte","le fibroblaste","le kératinocyte","la cellule de Langerhans"],answer:0,expl:"L'hypoderme est un tissu adipeux formé de lobules d'adipocytes."},
+{cat:'bio',q:"Parmi ces rôles, lequel n'est PAS celui de l'hypoderme ?",type:'mcq',choices:["Synthèse de mélanine","Isolation thermique","Amortissement des chocs","Réserve énergétique"],answer:0,expl:"L'hypoderme isole, amortit et stocke l'énergie ; il ne produit pas de mélanine."},
+{cat:'bio',q:"La cellulite est une :",type:'mcq',choices:["lipodystrophie de l'hypoderme","infection bactérienne","tumeur épidermique","maladie auto-immune"],answer:0,expl:"C'est une altération architecturale de l'hypoderme (lipodystrophie)."},
+{cat:'bio',q:"La cellulite aqueuse est liée à :",type:'mcq',choices:["une rétention d'eau par insuffisance veino-lymphatique","un excès de collagène","une hypertrophie musculaire","une infection"],answer:0,expl:"L'insuffisance veino-lymphatique provoque une stagnation d'eau dans l'hypoderme."},
+{cat:'bio',q:"La cellulite fibreuse se caractérise par :",type:'mcq',choices:["un durcissement et une glycation des fibres de collagène","une simple rétention d'eau","un engorgement graisseux récent","une rougeur infectieuse"],answer:0,expl:"Elle est ancienne, douloureuse, avec collagène glyqué et durci."},
+{cat:'bio',q:"Le follicule pilo-sébacé comprend :",type:'mcq',choices:["tige pilaire, gaine, glande sébacée et muscle arrecteur","uniquement la tige du poil","la glande sudoripare eccrine","la matrice unguéale"],answer:0,expl:"C'est l'unité associant le poil, sa gaine, la glande sébacée et le muscle arrecteur."},
+{cat:'bio',q:"La phase anagène du poil correspond à :",type:'mcq',choices:["la croissance active","la chute","l'involution","le repos"],answer:0,expl:"Anagène = croissance (2 à 7 ans), c'est la phase la plus longue."},
+{cat:'bio',q:"La phase télogène correspond à :",type:'mcq',choices:["le repos puis la chute du poil","la croissance active","la mitose de la matrice","la kératinisation"],answer:0,expl:"Télogène = repos d'environ 3 mois aboutissant à la chute."},
+{cat:'bio',q:"Le mode de sécrétion de la glande sébacée est :",type:'mcq',choices:["holocrine","mérocrine","apocrine","endocrine"],answer:0,expl:"Holocrine : la cellule s'accumule de sébum puis se détruit entièrement pour le libérer."},
+{cat:'bio',q:"Le stimulus majeur de la sécrétion de sébum est :",type:'mcq',choices:["hormonal (androgènes)","thermique","mécanique","lumineux"],answer:0,expl:"Les androgènes (testostérone, DHT) stimulent la glande sébacée."},
+{cat:'bio',q:"Les glandes sudoripares eccrines servent surtout à :",type:'mcq',choices:["la thermorégulation","la production d'odeurs","la lubrification du poil","la pigmentation"],answer:0,expl:"Elles produisent une sueur aqueuse et acide sur tout le corps pour réguler la température."},
+{cat:'bio',q:"Les glandes apocrines sont à l'origine :",type:'mcq',choices:["des odeurs corporelles après dégradation bactérienne","de la thermorégulation générale","de la synthèse de kératine","de l'hydratation cornée"],answer:0,expl:"Localisées aux zones pileuses, leur sécrétion organique est dégradée par les bactéries."},
+{cat:'bio',q:"L'ongle est produit en continu par :",type:'mcq',choices:["la matrice unguéale","la cuticule","le lit de l'ongle","la lunule seule"],answer:0,expl:"La matrice unguéale fabrique la kératine dure de la lame."},
+{cat:'bio',q:"La glande mammaire est sensible aux variations de :",type:'mcq',choices:["œstrogènes, progestérone et prolactine","androgènes uniquement","insuline et glucagon","adrénaline"],answer:0,expl:"Ces hormones régulent son développement et la lactation."},
+{cat:'bio',q:"Le cycle pilaire est dit asynchrone car :",type:'mcq',choices:["les poils ne sont pas tous dans la même phase au même moment","tous les poils tombent ensemble","il dure exactement un an","il ne concerne que le cuir chevelu"],answer:0,expl:"Chaque poil suit son propre cycle, ce qui évite une chute massive simultanée."},
+{cat:'bio',q:"Un excès d'androgènes a pour effet cutané :",type:'mcq',choices:["une surstimulation du sébum","une chute du collagène","une dépigmentation","une vasoconstriction"],answer:0,expl:"Les androgènes augmentent la production de sébum (peaux grasses, acné)."},
+{cat:'bio',q:"À la ménopause, la chute des œstrogènes entraîne :",type:'mcq',choices:["une baisse de la synthèse de collagène et d'acide hyaluronique","une augmentation du sébum","un épaississement du derme","une hyperpigmentation"],answer:0,expl:"D'où l'atrophie cutanée et la sécheresse intense observées."},
+{cat:'bio',q:"Le vieillissement intrinsèque est :",type:'mcq',choices:["génétiquement programmé","dû au soleil","dû à la pollution","dû au tabac"],answer:0,expl:"Il est chronologique et programmé, indépendant des facteurs extérieurs."},
+{cat:'bio',q:"L'exposome cutané désigne :",type:'mcq',choices:["l'ensemble des agressions extérieures subies au cours de la vie","le patrimoine génétique","la flore résidente","le film hydrolipidique"],answer:0,expl:"Tabac, pollution, stress, alimentation, UV : tout ce qui agresse la peau de l'extérieur."},
+{cat:'bio',q:"Le stress oxydatif endommage la peau via :",type:'mcq',choices:["des radicaux libres qui altèrent l'ADN","un excès de collagène","une vasodilatation","une desquamation"],answer:0,expl:"Les radicaux libres oxydent les cellules et accélèrent le vieillissement."},
+{cat:'bio',q:"Les UVB pénètrent surtout jusqu'à :",type:'mcq',choices:["l'épiderme","l'hypoderme","l'os","le muscle"],answer:0,expl:"Les UVB sont arrêtés dans l'épiderme : coup de soleil, cancers cutanés."},
+{cat:'bio',q:"Les UVA pénètrent plus profondément, jusqu'au :",type:'mcq',choices:["derme","épiderme seulement","film hydrolipidique","cornée"],answer:0,expl:"Les UVA atteignent le derme : vieillissement, altération du collagène."},
+{cat:'bio',q:"Une réaction phototoxique est :",type:'mcq',choices:["immédiate et non immunologique","retardée et immunologique","toujours héréditaire","sans rapport avec les UV"],answer:0,expl:"Elle survient chez tout le monde dès la 1re exposition, comme un coup de soleil localisé."},
+{cat:'bio',q:"Une réaction photo-allergique est :",type:'mcq',choices:["retardée, immunologique, nécessitant une sensibilisation préalable","immédiate chez tous","limitée à la zone exposée","indépendante du système immunitaire"],answer:0,expl:"Hypersensibilité à médiation cellulaire, elle peut dépasser les zones exposées."},
+{cat:'bio',q:"La lucite estivale bénigne est :",type:'mcq',choices:["une photodermatose","une infection bactérienne","une mycose","un cancer"],answer:0,expl:"C'est une réaction cutanée bénigne déclenchée par le soleil."},
+{cat:'bio',q:"L'héliodermie correspond à :",type:'mcq',choices:["un vieillissement photo-induit","une infection virale","une allergie alimentaire","une dépigmentation"],answer:0,expl:"Rides profondes, élastose et taches dues à l'exposition solaire chronique."},
+{cat:'bio',q:"L'élastose actinique est due :",type:'mcq',choices:["aux UV (dégradation des fibres élastiques)","au froid","à une carence en fer","à un excès de sébum"],answer:0,expl:"Les UV dégradent et désorganisent les fibres élastiques du derme."},
+{cat:'bio',q:"Le mélanome est :",type:'mcq',choices:["un cancer cutané pouvant être induit par les UV","une infection bactérienne","une simple tache de vieillesse","une réaction allergique"],answer:0,expl:"Le mélanome malin est un cancer des mélanocytes, favorisé par les UV."},
+{cat:'bio',q:"La photokératite est une atteinte UV :",type:'mcq',choices:["de la cornée","du cristallin","de la rétine","du nerf optique"],answer:0,expl:"C'est une inflammation aiguë de la cornée (coup de soleil de l'oeil)."},
+{cat:'bio',q:"La cataracte précoce liée aux UV touche :",type:'mcq',choices:["le cristallin","la cornée","la paupière","la conjonctive"],answer:0,expl:"Les UV altèrent le cristallin, favorisant une cataracte précoce."},
+{cat:'bio',q:"Les muscles peauciers se distinguent par :",type:'mcq',choices:["une insertion cutanée directe","une insertion uniquement osseuse","l'absence de contraction","leur localisation hypodermique"],answer:0,expl:"Leur insertion dans la peau crée les rides dynamiques d'expression."},
+{cat:'bio',q:"Le squelette crânio-facial joue le rôle :",type:'mcq',choices:["de tuteur architectural du visage","de réserve graisseuse","de barrière immunitaire","de glande"],answer:0,expl:"Il soutient les tissus ; sa résorption avec l'âge accentue le relâchement."},
+{cat:'bio',q:"La circulation sanguine cutanée assure notamment :",type:'mcq',choices:["l'apport d'oxygène et la thermorégulation","la desquamation","la pigmentation","la kératinisation"],answer:0,expl:"Elle nourrit le derme et régule la température par vasomotricité."},
+{cat:'bio',q:"Pour évacuer la chaleur, les vaisseaux cutanés réalisent une :",type:'mcq',choices:["vasodilatation","vasoconstriction","coagulation","apoptose"],answer:0,expl:"La vasodilatation augmente le débit sanguin de surface et dissipe la chaleur."},
+{cat:'bio',q:"La circulation lymphatique sert surtout à :",type:'mcq',choices:["drainer déchets et macromolécules, et surveiller l'immunité","oxygéner les tissus","produire des hormones","pigmenter la peau"],answer:0,expl:"Réseau de drainage interstitiel avec rôle immunitaire dans les ganglions."},
+{cat:'bio',q:"Les ganglions lymphatiques assurent un rôle :",type:'mcq',choices:["de surveillance immunitaire","de thermorégulation","de pigmentation","de soutien mécanique"],answer:0,expl:"Ils filtrent la lymphe et déclenchent les réponses immunitaires."},
+{cat:'bio',q:"Quelles vitamines sont antioxydantes et protègent des radicaux libres ?",type:'mcq',choices:["A, C et E","B12 seule","D et K","B1 et B6"],answer:0,expl:"Les vitamines A, C et E neutralisent les radicaux libres."},
+{cat:'bio',q:"Les acides aminés soufrés sont nécessaires à la synthèse de :",type:'mcq',choices:["la kératine","la mélanine","le collagène","l'élastine"],answer:0,expl:"Le soufre intervient dans les ponts disulfure de la kératine."},
+{cat:'bio',q:"Les acides gras essentiels (oméga 3 et 6) participent à :",type:'mcq',choices:["la qualité du ciment lipidique","la pigmentation","la thermorégulation","la contraction musculaire"],answer:0,expl:"Ils entrent dans la composition des lipides de la barrière cutanée."},
+{cat:'bio',q:"Que signifie l'abréviation PIE ?",type:'mcq',choices:["Perte Insensible en Eau","Pression Interne Épidermique","Pigment Issu de l'Épiderme","Phase Interne Externe"],answer:0,expl:"La PIE est l'évaporation continue d'eau à travers la peau ; le FHL la limite."},
+{cat:'bio',q:"Les mélanosomes sont :",type:'mcq',choices:["les organites où est synthétisée la mélanine","des cellules immunitaires","des fibres du derme","des glandes"],answer:0,expl:"La mélanine est produite dans les mélanosomes du mélanocyte puis transférée."},
+{cat:'bio',q:"La kératohyaline est caractéristique de la couche :",type:'mcq',choices:["granuleuse","basale","cornée","claire"],answer:0,expl:"Les grains de kératohyaline marquent la couche granuleuse."},
+{cat:'bio',q:"La turgescence de la peau est principalement assurée par :",type:'mcq',choices:["l'acide hyaluronique","la kératine","la mélanine","le sébum"],answer:0,expl:"Son fort pouvoir hydro-rétenteur maintient le volume et le rebond du derme."},
+{cat:'bio',q:"Le microbiote vit à la surface de la peau en :",type:'mcq',choices:["symbiose","parasitisme strict","compétition avec les vaisseaux","opposition aux kératinocytes"],answer:0,expl:"La flore résidente vit en symbiose et participe à la protection cutanée."},
+{cat:'bio',q:"Dans le FHL, le sébum constitue :",type:'mcq',choices:["la phase huileuse","la phase aqueuse","un tensioactif","un pigment"],answer:0,expl:"Le sébum et les lipides forment la phase huileuse ; la sueur la phase aqueuse."},
+{cat:'bio',q:"Le renouvellement épidermique se fait :",type:'mcq',choices:["de la couche basale vers la couche cornée","de la cornée vers la basale","du derme vers l'hypoderme","de façon désordonnée"],answer:0,expl:"Les cellules naissent en basale et migrent vers la surface en se kératinisant."},
+{cat:'bio',q:"Donnez la valeur haute du pH cutané physiologique.",type:'input',acceptableAnswers:["5.6","5,6","5.5","5,5"],expl:"Le pH cutané s'étend de 5,2 à 5,6 : il est légèrement acide."},
+{cat:'bio',q:"La phase catagène du cycle pilaire correspond à :",type:'mcq',choices:["une phase d'involution courte (transition)","la croissance active du poil","le repos puis la chute","la mitose intense de la matrice"],answer:0,expl:"Catagène = phase de transition de 2 à 3 semaines entre l'anagène (croissance) et le télogène (repos)."},
+{cat:'bio',q:"Les hémidesmosomes assurent :",type:'mcq',choices:["l'ancrage de l'épiderme sur la jonction dermo-épidermique","la cohésion entre kératinocytes voisins","le transfert de la mélanine","la sécrétion du sébum"],answer:0,expl:"Les desmosomes lient les kératinocytes entre eux ; les hémidesmosomes ancrent la couche basale à la jonction dermo-épidermique."},
+{cat:'bio',q:"Sous l'action des UVB, la peau participe à la synthèse de :",type:'mcq',choices:["la vitamine D","la vitamine C","la kératine","le collagène"],answer:0,expl:"Les UVB permettent la transformation cutanée d'un précurseur en vitamine D."},
+{cat:'bio',q:"Un phototype clair est :",type:'mcq',choices:["plus sensible aux UV et aux coups de soleil","mieux protégé naturellement","insensible au soleil","très riche en eumélanine"],answer:0,expl:"Peu d'eumélanine protectrice et davantage de phéomélanine : la photoprotection naturelle est faible."},
+{cat:'bio',q:"Les corpuscules sensoriels du derme assurent :",type:'mcq',choices:["la sensibilité au toucher, à la pression et à la température","la pigmentation","la sécrétion de sueur","la kératinisation"],answer:0,expl:"La peau est un organe sensoriel : ses récepteurs détectent toucher, pression, chaleur et douleur."},
+{cat:'bio',q:"Les glandes sébacées sont absentes :",type:'mcq',choices:["au niveau des paumes des mains et des plantes des pieds","sur le visage","sur le cuir chevelu","sur le dos"],answer:0,expl:"Annexées au follicule pileux, elles manquent là où il n'y a pas de poils (paumes, plantes)."},
+{cat:'bio',q:"La sueur eccrine est principalement composée :",type:'mcq',choices:["d'eau, de sels minéraux et de déchets, à pH acide","de lipides et de sébum","de kératine","de mélanine"],answer:0,expl:"Cette sueur aqueuse et acide participe à la thermorégulation et au manteau acide."},
+{cat:'bio',q:"La kératine est :",type:'mcq',choices:["une protéine fibreuse riche en soufre","un lipide","un glucide","un pigment"],answer:0,expl:"Scléroprotéine résistante, elle assure l'imperméabilité et la solidité de l'épiderme et des phanères."},
+// COSM 83
+{cat:'cosm',q:"Quel est le numéro du règlement européen qui encadre les cosmétiques ?",type:'input',acceptableAnswers:["1223/2009","1223","ce 1223/2009","ce1223/2009","1223-2009"],expl:"Le Règlement CE N° 1223/2009 régit la mise sur le marché des cosmétiques en Europe."},
+{cat:'cosm',q:"L'axe central du Règlement CE 1223/2009 est :",type:'mcq',choices:["la sécurité du consommateur","la baisse des prix","la publicité","l'export hors UE"],answer:0,expl:"Toute la réglementation vise à garantir la sécurité du consommateur."},
+{cat:'cosm',q:"La Personne Responsable (PR) garantit :",type:'mcq',choices:["la conformité réglementaire de chaque lot","la livraison","la publicité","le prix de vente"],answer:0,expl:"La PR est juridiquement responsable de la conformité et de la sécurité du produit."},
+{cat:'cosm',q:"Le DIP (Dossier d'Information Produit) doit notamment contenir :",type:'mcq',choices:["le Rapport sur la Sécurité du Produit (RSPC)","la facture du fournisseur","le plan marketing","le contrat de travail"],answer:0,expl:"Le DIP réunit le RSPC, les procédés de fabrication et les preuves d'allégations."},
+{cat:'cosm',q:"Le RSPC doit être validé par :",type:'mcq',choices:["un expert toxicologue","un comptable","un graphiste","le client"],answer:0,expl:"L'évaluation de la sécurité est validée par un toxicologue qualifié."},
+{cat:'cosm',q:"Le CPNP sert à :",type:'mcq',choices:["notifier électroniquement le produit avant sa vente","fixer le prix","tester sur animaux","recycler l'emballage"],answer:0,expl:"Le CPNP est le portail européen de notification obligatoire avant mise sur le marché."},
+{cat:'cosm',q:"En Europe, les tests sur animaux pour les cosmétiques sont :",type:'mcq',choices:["interdits (produits finis et ingrédients)","autorisés sans limite","autorisés sur les ingrédients seulement","obligatoires"],answer:0,expl:"Le règlement interdit totalement les tests sur animaux."},
+{cat:'cosm',q:"La cosmétovigilance consiste à :",type:'mcq',choices:["suivre et évaluer les effets indésirables","surveiller les prix","contrôler la publicité","gérer les stocks"],answer:0,expl:"C'est le système de surveillance des effets indésirables des cosmétiques."},
+{cat:'cosm',q:"La norme ISO 16128 permet de :",type:'mcq',choices:["calculer les indices de naturalité d'un produit","fixer les BPF","encadrer la publicité","définir le pH"],answer:0,expl:"ISO 16128 est la méthode de calcul de la naturalité et du bio des ingrédients."},
+{cat:'cosm',q:"COSMOS et Ecocert sont :",type:'mcq',choices:["des référentiels privés bio","des conservateurs","des tensioactifs","des organes de l'État"],answer:0,expl:"Ce sont des labels privés imposant un seuil minimal d'ingrédients bio."},
+{cat:'cosm',q:"Les référentiels bio interdisent généralement :",type:'mcq',choices:["silicones, parabens et huiles minérales","l'eau","les huiles végétales","les extraits de plantes"],answer:0,expl:"Les intrants pétrochimiques sont exclus des cosmétiques bio."},
+{cat:'cosm',q:"L'excipient d'une formule est :",type:'mcq',choices:["la phase majoritaire qui dissout ou disperse les autres composants","le principe actif","le parfum","le conservateur"],answer:0,expl:"L'excipient est le véhicule ; il dicte la forme galénique."},
+{cat:'cosm',q:"Les principes actifs apportent :",type:'mcq',choices:["l'efficacité revendiquée du produit","la couleur","la mousse","la conservation"],answer:0,expl:"Vitamines, peptides, extraits végétaux : ils confèrent l'effet recherché."},
+{cat:'cosm',q:"Les adjuvants servent principalement à :",type:'mcq',choices:["assurer la stabilité et la conservation","donner l'efficacité","parfumer","colorer"],answer:0,expl:"Ce sont des ingrédients techniques (tensioactifs, conservateurs) garants de la stabilité."},
+{cat:'cosm',q:"Une molécule de tensioactif est dite :",type:'mcq',choices:["amphiphile (tête hydrophile + queue lipophile)","uniquement hydrophile","uniquement lipophile","minérale"],answer:0,expl:"Sa double affinité lui permet de stabiliser les émulsions et de détergencer."},
+{cat:'cosm',q:"Les tensioactifs anioniques sont surtout :",type:'mcq',choices:["des détergents et moussants puissants","des conditionneurs","des émulsionnants doux","des colorants"],answer:0,expl:"Tête chargée négativement : usage dans les gels douche, shampoings."},
+{cat:'cosm',q:"Les tensioactifs cationiques sont utilisés comme :",type:'mcq',choices:["conditionneurs capillaires","détergents","colorants","filtres UV"],answer:0,expl:"Tête chargée positivement : ils se fixent sur le cheveu (après-shampoing)."},
+{cat:'cosm',q:"Les tensioactifs amphotères sont appréciés pour :",type:'mcq',choices:["leur douceur (co-tensioactifs)","leur pouvoir détergent extrême","leur couleur","leur parfum"],answer:0,expl:"Leur charge varie selon le pH ; ils adoucissent les formules (produits bébé)."},
+{cat:'cosm',q:"Les tensioactifs non-ioniques se distinguent par :",type:'mcq',choices:["une excellente tolérance, usage émulsionnant","une forte irritation","une charge positive","un pouvoir colorant"],answer:0,expl:"Sans charge, très bien tolérés, ce sont d'excellents émulsionnants."},
+{cat:'cosm',q:"Les conservateurs autorisés sont répertoriés à :",type:'mcq',choices:["l'Annexe V du règlement","l'Annexe I","au Color Index","à la norme ISO 22716"],answer:0,expl:"L'Annexe V liste les conservateurs autorisés en cosmétique."},
+{cat:'cosm',q:"Les colorants cosmétiques sont référencés par :",type:'mcq',choices:["le Color Index (CI)","l'Annexe V","le CPNP","l'INCI seul"],answer:0,expl:"Le Color Index attribue un numéro à chaque colorant."},
+{cat:'cosm',q:"Sur l'étiquette, les parfums imposent l'affichage :",type:'mcq',choices:["des allergènes réglementés","du prix","du pays d'origine seul","du nom du chimiste"],answer:0,expl:"Les allergènes de parfum réglementés doivent figurer dans la liste INCI."},
+{cat:'cosm',q:"Dans la liste INCI, les ingrédients sont classés :",type:'mcq',choices:["par ordre décroissant de poids (jusqu'à 1 %)","par ordre alphabétique","par prix","au hasard"],answer:0,expl:"Au-delà de 1 % l'ordre est décroissant ; en dessous de 1 % il est libre."},
+{cat:'cosm',q:"INCI signifie :",type:'mcq',choices:["International Nomenclature of Cosmetic Ingredients","Indice National des Cosmétiques Industriels","Institut des Cosmétiques","Inventaire des Crèmes"],answer:0,expl:"C'est la nomenclature internationale normalisée des ingrédients."},
+{cat:'cosm',q:"Une émulsion est :",type:'mcq',choices:["un mélange de deux liquides non miscibles stabilisé par un tensioactif","une solution limpide","un gel polymère","une poudre"],answer:0,expl:"Eau + huile + émulsionnant : système hétérogène à deux phases."},
+{cat:'cosm',q:"Une émulsion H/E (Huile dans Eau) offre un toucher :",type:'mcq',choices:["frais et non gras","très gras","poudreux","collant"],answer:0,expl:"La phase externe est l'eau : rinçable, légère, fraîche."},
+{cat:'cosm',q:"Une émulsion E/H (Eau dans Huile) est surtout :",type:'mcq',choices:["protectrice et relipidante","fraîche et rinçable","asséchante","moussante"],answer:0,expl:"Phase externe huileuse : film occlusif idéal pour peaux sèches et froid."},
+{cat:'cosm',q:"Dans une émulsion H/E, la phase externe (continue) est :",type:'mcq',choices:["l'eau","l'huile","le tensioactif","l'air"],answer:0,expl:"H/E : huile dispersée DANS l'eau ; l'eau est la phase continue."},
+{cat:'cosm',q:"Dans une émulsion E/H, la phase externe (continue) est :",type:'mcq',choices:["l'huile","l'eau","le conservateur","le parfum"],answer:0,expl:"E/H : eau dispersée DANS l'huile ; l'huile est la phase continue."},
+{cat:'cosm',q:"Un gel cosmétique est formé de :",type:'mcq',choices:["polymères hydrophiles gonflés d'eau","deux phases non miscibles","uniquement d'huile","de poudre compactée"],answer:0,expl:"Les gélifiants hydrophiles retiennent l'eau et structurent le gel."},
+{cat:'cosm',q:"Une lotion est généralement :",type:'mcq',choices:["une solution limpide","une émulsion épaisse","une poudre","un stick solide"],answer:0,expl:"La lotion est une solution fluide et limpide."},
+{cat:'cosm',q:"Un masque agit souvent comme système :",type:'mcq',choices:["occlusif ou absorbant","moussant","colorant","gazeux"],answer:0,expl:"Selon sa nature, il occlut (hydratant) ou absorbe (argile, séborégulateur)."},
+{cat:'cosm',q:"Une crème est majoritairement :",type:'mcq',choices:["une émulsion","une solution","un gel","une poudre"],answer:0,expl:"La crème est le plus souvent une émulsion H/E ou E/H."},
+{cat:'cosm',q:"Les Bonnes Pratiques de Fabrication sont définies par la norme :",type:'mcq',choices:["ISO 22716","ISO 16128","ISO 9001 seule","CE 1223"],answer:0,expl:"ISO 22716 encadre l'hygiène, la traçabilité et la qualification du personnel."},
+{cat:'cosm',q:"Parmi ces contrôles, lequel est physico-chimique ?",type:'mcq',choices:["la mesure du pH et de la viscosité","la recherche de germes","le comptage de levures","le test de stérilité"],answer:0,expl:"pH, viscosité et densité sont des contrôles physico-chimiques de lot."},
+{cat:'cosm',q:"Les contrôles microbiologiques visent à :",type:'mcq',choices:["vérifier l'absence de contamination par des germes","mesurer la couleur","peser le produit","tester le parfum"],answer:0,expl:"Ils garantissent la qualité microbiologique de chaque lot."},
+{cat:'cosm',q:"L'emballage primaire est :",type:'mcq',choices:["celui en contact direct avec le produit","le carton d'expédition","la palette","la notice"],answer:0,expl:"C'est le conditionnement au contact du produit (flacon, pot, tube)."},
+{cat:'cosm',q:"La migration chimique désigne :",type:'mcq',choices:["le relargage de monomères ou plastifiants de l'emballage vers le produit","l'évaporation du parfum","la cristallisation d'un actif","le changement de couleur"],answer:0,expl:"Des composants du plastique passent dans le produit, posant un risque de sécurité."},
+{cat:'cosm',q:"La sorption est :",type:'mcq',choices:["l'absorption de parfums ou conservateurs par le matériau d'emballage","la migration des plastifiants vers le produit","la séparation des phases","l'oxydation des lipides"],answer:0,expl:"Des composants de la formule se fixent dans le plastique : c'est le sens inverse de la migration."},
+{cat:'cosm',q:"Une conséquence majeure de la sorption est :",type:'mcq',choices:["une baisse d'efficacité du conservateur et un risque de contamination","une amélioration de l'odeur","une hausse de la viscosité","un éclaircissement"],answer:0,expl:"Le système conservateur s'appauvrit, augmentant le risque microbiologique."},
+{cat:'cosm',q:"La voie transcellulaire de pénétration passe :",type:'mcq',choices:["à travers les cornéocytes","entre les cellules","par les follicules","par les vaisseaux"],answer:0,expl:"L'actif traverse directement les cornéocytes (et le ciment entre eux)."},
+{cat:'cosm',q:"La voie intercellulaire emprunte :",type:'mcq',choices:["le ciment lipidique entre les cornéocytes","l'intérieur des cellules","les pores sudoripares","le réseau sanguin"],answer:0,expl:"Cheminement sinueux dans les lipides intercellulaires : voie majeure des actifs lipophiles."},
+{cat:'cosm',q:"La voie transappendagique utilise :",type:'mcq',choices:["les follicules pilo-sébacés et les pores sudoripares","les cornéocytes","le ciment lipidique","le derme papillaire"],answer:0,expl:"Les annexes cutanées servent de raccourcis pour certains actifs."},
+{cat:'cosm',q:"Un actif pénètre d'autant mieux qu'il est de :",type:'mcq',choices:["petite taille moléculaire","grande taille","charge négative","couleur vive"],answer:0,expl:"Les petites molécules franchissent plus facilement la barrière cornée."},
+{cat:'cosm',q:"L'occlusion de la peau a pour effet de :",type:'mcq',choices:["augmenter fortement la perméabilité","diminuer la pénétration","assécher la couche cornée","acidifier la peau"],answer:0,expl:"L'occlusion hydrate et gonfle la cornée, facilitant le passage des actifs."},
+{cat:'cosm',q:"Un liposome est utilisé comme :",type:'mcq',choices:["vecteur d'actifs","conservateur","colorant","tensioactif anionique"],answer:0,expl:"Les liposomes encapsulent et transportent les actifs à travers la barrière."},
+{cat:'cosm',q:"Que signifie la PAO sur un emballage ?",type:'mcq',choices:["Période Après Ouverture","Produit Approuvé Officiellement","Prix À l'Ouverture","Phase Aqueuse Optimale"],answer:0,expl:"La PAO indique la durée d'utilisation après ouverture (symbole pot ouvert)."},
+{cat:'cosm',q:"Lequel N'EST PAS une mention obligatoire d'étiquetage ?",type:'mcq',choices:["Le nom du chimiste formulateur","Le numéro de lot","La liste INCI","Le contenu nominal"],answer:0,expl:"Le nom du formulateur n'est pas exigé ; PR, lot, INCI, contenu, PAO le sont."},
+{cat:'cosm',q:"Dans le tensioactif, la queue est :",type:'mcq',choices:["lipophile (affine pour l'huile)","hydrophile","chargée","colorée"],answer:0,expl:"Tête hydrophile vers l'eau, queue lipophile vers l'huile."},
+{cat:'cosm',q:"L'émulsionnant a pour rôle de :",type:'mcq',choices:["stabiliser le mélange eau/huile","colorer la crème","parfumer","conserver"],answer:0,expl:"Il abaisse la tension interfaciale et empêche la séparation des phases."},
+{cat:'cosm',q:"L'indice qui mesure la protection d'un produit solaire est :",type:'mcq',choices:["le SPF (FPS)","le pH","le CI","l'HLB"],answer:0,expl:"Le SPF (Facteur de Protection Solaire) évalue la protection contre les UVB."},
+{cat:'cosm',q:"Un filtre solaire minéral est par exemple :",type:'mcq',choices:["l'oxyde de zinc ou le dioxyde de titane","l'avobenzone","l'octocrylène","le rétinol"],answer:0,expl:"Les filtres minéraux (zinc, titane) réfléchissent les UV ; les organiques les absorbent."},
+{cat:'cosm',q:"Pour une peau très sèche en climat froid, on privilégie :",type:'mcq',choices:["une émulsion E/H","une émulsion H/E","un gel aqueux","une lotion alcoolisée"],answer:0,expl:"L'E/H forme un film occlusif protecteur et relipidant adapté à ces conditions."},
+{cat:'cosm',q:"L'eau dans une formule cosmétique est :",type:'mcq',choices:["l'excipient universel","un principe actif","un conservateur","un colorant"],answer:0,expl:"L'eau purifiée est l'excipient le plus courant des cosmétiques."},
+{cat:'cosm',q:"Un AHA (acide de fruit) est employé comme :",type:'mcq',choices:["actif exfoliant","conservateur","tensioactif","gélifiant"],answer:0,expl:"Les AHA exfolient en favorisant le renouvellement cellulaire."},
+{cat:'cosm',q:"Le rétinol est un actif dérivé de :",type:'mcq',choices:["la vitamine A","la vitamine C","la vitamine D","le zinc"],answer:0,expl:"Le rétinol (vitamine A) stimule le renouvellement et lutte contre le vieillissement."},
+{cat:'cosm',q:"Le rôle d'un conservateur est :",type:'mcq',choices:["antimicrobien","parfumant","colorant","exfoliant"],answer:0,expl:"Il protège le produit des bactéries et moisissures pendant son cycle de vie."},
+{cat:'cosm',q:"La galénique d'un produit désigne :",type:'mcq',choices:["sa forme (crème, gel, lotion...)","son prix","son parfum","sa marque"],answer:0,expl:"La forme galénique conditionne l'usage et la pénétration."},
+{cat:'cosm',q:"La notification d'un cosmétique sur le CPNP doit avoir lieu :",type:'mcq',choices:["avant la mise sur le marché","après un an de vente","uniquement à l'export","jamais"],answer:0,expl:"La notification est obligatoire avant toute commercialisation."},
+{cat:'cosm',q:"Le numéro de lot sert à :",type:'mcq',choices:["assurer la traçabilité","fixer le prix","indiquer le parfum","donner la couleur"],answer:0,expl:"Il permet de retrouver l'historique de fabrication d'un produit."},
+{cat:'cosm',q:"La preuve d'une allégation (hydrate 24 h) doit figurer :",type:'mcq',choices:["dans le DIP","sur la facture","au Color Index","sur la palette"],answer:0,expl:"Les preuves d'efficacité des allégations sont conservées dans le DIP."},
+{cat:'cosm',q:"Un produit cosmétique est destiné à être mis en contact avec :",type:'mcq',choices:["les parties superficielles du corps, les dents et les muqueuses buccales","les organes internes","le sang","les os"],answer:0,expl:"Le cosmétique agit en surface (épiderme, phanères, dents, muqueuses) sans visée thérapeutique."},
+{cat:'cosm',q:"Sur un cosmétique, une allégation comme « soigne l'eczéma » est :",type:'mcq',choices:["interdite car thérapeutique","autorisée sans condition","obligatoire","réservée au bio"],answer:0,expl:"Revendiquer une action de traitement ferait basculer le produit dans le médicament : c'est interdit."},
+{cat:'cosm',q:"Un antioxydant (ex. tocophérol) dans une formule sert à :",type:'mcq',choices:["éviter le rancissement des corps gras","colorer le produit","faire mousser","épaissir"],answer:0,expl:"Il protège les huiles de l'oxydation et prolonge la stabilité du produit."},
+{cat:'cosm',q:"La glycérine est un humectant : elle agit en :",type:'mcq',choices:["retenant l'eau pour hydrater","dissolvant les graisses","exfoliant la peau","colorant la crème"],answer:0,expl:"Les humectants captent et retiennent l'eau dans la couche cornée."},
+{cat:'cosm',q:"Un émollient a pour rôle de :",type:'mcq',choices:["adoucir et assouplir la peau","la décolorer","la faire desquamer","la parfumer"],answer:0,expl:"Les émollients (huiles, beurres) lissent et assouplissent la surface cutanée."},
+{cat:'cosm',q:"Un agent occlusif comme la vaseline agit en :",type:'mcq',choices:["formant un film qui limite l'évaporation de l'eau","exfoliant la peau","faisant mousser","acidifiant la peau"],answer:0,expl:"Le film occlusif réduit la perte insensible en eau et protège la barrière cutanée."},
+{cat:'cosm',q:"Le carbomer et la gomme xanthane sont des :",type:'mcq',choices:["agents gélifiants (épaississants)","conservateurs","filtres UV","colorants"],answer:0,expl:"Ils structurent la phase aqueuse et donnent sa consistance au gel."},
+{cat:'cosm',q:"L'EDTA (agent chélatant) sert à :",type:'mcq',choices:["neutraliser les ions métalliques qui déstabilisent la formule","parfumer","colorer","exfolier"],answer:0,expl:"Il piège calcium, magnésium et fer, préservant la stabilité et l'efficacité des conservateurs."},
+{cat:'cosm',q:"Un ajusteur de pH dans une formule permet de :",type:'mcq',choices:["amener le produit au pH souhaité, proche de celui de la peau","augmenter la mousse","colorer le produit","le parfumer"],answer:0,expl:"On corrige le pH pour la tolérance cutanée et la stabilité de la formule."},
+{cat:'cosm',q:"Le phénoxyéthanol est utilisé en cosmétique comme :",type:'mcq',choices:["conservateur","tensioactif","colorant","filtre solaire"],answer:0,expl:"C'est un conservateur antimicrobien autorisé (Annexe V), à concentration réglementée."},
+{cat:'cosm',q:"La valeur HLB d'un tensioactif exprime :",type:'mcq',choices:["l'équilibre entre sa partie hydrophile et sa partie lipophile","son pH","sa couleur","son prix"],answer:0,expl:"HLB = Balance Hydrophile-Lipophile ; elle guide le choix de l'émulsionnant."},
+{cat:'cosm',q:"Un tensioactif à HLB élevé favorise plutôt une émulsion :",type:'mcq',choices:["Huile dans Eau (H/E)","Eau dans Huile (E/H)","anhydre","gazeuse"],answer:0,expl:"Un HLB élevé (hydrophile dominant) stabilise les émulsions H/E ; un HLB bas, les E/H."},
+{cat:'cosm',q:"Un test de stabilité d'un cosmétique consiste souvent à :",type:'mcq',choices:["le placer en étuve et en cycles de température","mesurer son prix","compter les ventes","tester sa publicité"],answer:0,expl:"Chaleur, froid et cycles simulent le vieillissement pour vérifier que la formule tient."},
+{cat:'cosm',q:"Le challenge test évalue :",type:'mcq',choices:["l'efficacité du système conservateur contre les micro-organismes","la couleur","le parfum","la viscosité"],answer:0,expl:"On inocule des germes pour vérifier que les conservateurs les éliminent."},
+{cat:'cosm',q:"Le symbole du sablier sur un cosmétique indique :",type:'mcq',choices:["une durabilité minimale inférieure à 30 mois","la période après ouverture","le recyclage","le caractère bio"],answer:0,expl:"Le sablier accompagne la DDM quand elle est inférieure à 30 mois ; au-delà, c'est le symbole pot ouvert (PAO)."},
+{cat:'cosm',q:"Un ingrédient sous forme de nanomatériau doit être signalé dans l'INCI par :",type:'mcq',choices:["la mention [nano] après son nom","un astérisque","une étoile","aucune mention"],answer:0,expl:"La mention [nano] est obligatoire pour informer le consommateur."},
+{cat:'cosm',q:"Le DIP doit être conservé par la Personne Responsable :",type:'mcq',choices:["pendant 10 ans après la mise sur le marché du dernier lot","pendant 1 mois","jusqu'à la première vente","il n'a pas à être conservé"],answer:0,expl:"Le dossier reste accessible aux autorités 10 ans après le dernier lot commercialisé."},
+{cat:'cosm',q:"Le beurre de karité est employé comme :",type:'mcq',choices:["corps gras émollient et nourrissant","tensioactif moussant","conservateur","gélifiant"],answer:0,expl:"Riche en lipides, il adoucit, nourrit et protège la peau."},
+{cat:'cosm',q:"Un pain dermatologique sans savon (syndet) a l'avantage :",type:'mcq',choices:["d'un pH proche de celui de la peau, plus doux","d'un pH très basique","d'être abrasif","d'être un colorant"],answer:0,expl:"Le savon est basique ; le syndet respecte le manteau acide cutané."},
+{cat:'cosm',q:"Les huiles essentielles sont des actifs, mais aussi :",type:'mcq',choices:["une source fréquente d'allergènes à signaler","des conservateurs neutres","des colorants minéraux","des tensioactifs doux"],answer:0,expl:"Elles contiennent des composés allergènes réglementés devant figurer à l'étiquetage."},
+{cat:'cosm',q:"Un baume ou un stick est une forme dite :",type:'mcq',choices:["anhydre (sans eau)","aqueuse","gazeuse","exclusivement pulvérulente"],answer:0,expl:"Sans eau, ces formes limitent le risque microbiologique et nécessitent moins de conservateurs."},
+{cat:'cosm',q:"La viscosité d'un produit correspond à :",type:'mcq',choices:["sa résistance à l'écoulement","sa couleur","son odeur","son pH"],answer:0,expl:"Une lotion est peu visqueuse, une crème ou un baume davantage ; c'est un contrôle qualité courant."},
+// PHYS 84
+{cat:'phys',q:"Le noyau de l'atome est constitué de :",type:'mcq',choices:["protons et neutrons","protons et électrons","neutrons seuls","électrons seuls"],answer:0,expl:"Le noyau contient les protons (positifs) et les neutrons (neutres) ; les électrons gravitent autour."},
+{cat:'phys',q:"L'électron porte une charge :",type:'mcq',choices:["négative","positive","neutre","variable"],answer:0,expl:"L'électron est négatif, le proton positif, le neutron neutre."},
+{cat:'phys',q:"Une liaison covalente correspond à :",type:'mcq',choices:["un partage d'électrons","une attraction d'ions","une liaison hydrogène","une force de Van der Waals"],answer:0,expl:"Les atomes mettent en commun des électrons : c'est une liaison forte."},
+{cat:'phys',q:"Une liaison ionique résulte de :",type:'mcq',choices:["l'attraction électrostatique d'ions de charges opposées","un partage d'électrons","une liaison faible","une vibration"],answer:0,expl:"Cation (+) et anion (-) s'attirent : liaison forte de haute énergie."},
+{cat:'phys',q:"La liaison hydrogène est :",type:'mcq',choices:["une liaison faible essentielle à la cohésion de l'eau et de la kératine","une liaison covalente","une liaison ionique","une réaction redox"],answer:0,expl:"Liaison intermoléculaire faible, clé pour l'eau et la structure hélicoïdale de la kératine."},
+{cat:'phys',q:"Le pH exprime l'activité des ions :",type:'mcq',choices:["hydronium H3O+","chlorure","sodium","calcium"],answer:0,expl:"Le pH mesure l'acidité, liée à la concentration en ions H3O+."},
+{cat:'phys',q:"Une solution de pH 3 est :",type:'mcq',choices:["acide","neutre","basique","saline"],answer:0,expl:"pH inférieur à 7 = acide."},
+{cat:'phys',q:"Une solution de pH 7 est :",type:'mcq',choices:["neutre","acide","basique","oxydante"],answer:0,expl:"pH = 7 correspond à la neutralité (eau pure à 25°C)."},
+{cat:'phys',q:"Une solution de pH 10 est :",type:'mcq',choices:["basique","acide","neutre","tampon"],answer:0,expl:"pH supérieur à 7 = basique (alcaline)."},
+{cat:'phys',q:"Le pH cutané est d'environ :",type:'input',acceptableAnswers:["5.5","5,5","5","5.2","5,2","5.6","5,6"],expl:"Le pH cutané est légèrement acide, autour de 5,5."},
+{cat:'phys',q:"La molarité d'une solution s'exprime en :",type:'mcq',choices:["mol/L","g/L","m/s","°C"],answer:0,expl:"La molarité est une concentration en moles par litre ; la concentration massique en g/L."},
+{cat:'phys',q:"La concentration massique s'exprime en :",type:'mcq',choices:["g/L","mol/L","A","V"],answer:0,expl:"Masse de soluté par litre de solution."},
+{cat:'phys',q:"Une réaction d'oxydoréduction met en jeu un transfert de :",type:'mcq',choices:["électrons","protons seuls","chaleur","photons"],answer:0,expl:"Redox = transfert d'électrons entre l'oxydant et le réducteur."},
+{cat:'phys',q:"L'oxydant est l'espèce qui :",type:'mcq',choices:["capte des électrons","cède des électrons","ne réagit pas","émet de la lumière"],answer:0,expl:"L'oxydant gagne des électrons (il est réduit)."},
+{cat:'phys',q:"Le réducteur est l'espèce qui :",type:'mcq',choices:["cède des électrons","capte des électrons","reste inerte","chauffe"],answer:0,expl:"Le réducteur perd des électrons (il est oxydé)."},
+{cat:'phys',q:"Lors d'une décoloration, l'eau oxygénée :",type:'mcq',choices:["oxyde les mélanines","réduit la kératine","acidifie la peau","hydrate le cheveu"],answer:0,expl:"L'eau oxygénée est un oxydant qui décompose les pigments mélaniques."},
+{cat:'phys',q:"L'acide thioglycolique d'une permanente agit en :",type:'mcq',choices:["réduisant les ponts disulfure de la kératine","oxydant le collagène","acidifiant le cuir chevelu","colorant le cheveu"],answer:0,expl:"C'est un réducteur qui rompt les ponts disulfure pour assouplir le cheveu."},
+{cat:'phys',q:"Un tocophérol (vitamine E) agit comme :",type:'mcq',choices:["antioxydant (réducteur)","oxydant","tensioactif","colorant"],answer:0,expl:"Il cède des électrons aux radicaux libres et protège les cellules."},
+{cat:'phys',q:"La dureté de l'eau est due aux ions :",type:'mcq',choices:["calcium et magnésium","sodium et chlorure","fer et zinc","potassium"],answer:0,expl:"Ca2+ et Mg2+ rendent l'eau dure et désactivent les tensioactifs."},
+{cat:'phys',q:"Déminéraliser l'eau de formulation permet de :",type:'mcq',choices:["éliminer la dureté et stabiliser la formule","la colorer","la parfumer","l'épaissir"],answer:0,expl:"On retire Ca2+ et Mg2+ pour préserver l'action des tensioactifs."},
+{cat:'phys',q:"La tension électrique se mesure en :",type:'mcq',choices:["volts (V)","ampères (A)","ohms","watts (W)"],answer:0,expl:"La tension (différence de potentiel) s'exprime en volts."},
+{cat:'phys',q:"L'intensité électrique se mesure en :",type:'mcq',choices:["ampères (A)","volts (V)","ohms","watts (W)"],answer:0,expl:"L'intensité (débit des charges) s'exprime en ampères."},
+{cat:'phys',q:"La résistance électrique se mesure en :",type:'mcq',choices:["ohms","volts (V)","ampères (A)","watts (W)"],answer:0,expl:"La résistance s'exprime en ohms."},
+{cat:'phys',q:"La puissance électrique se mesure en :",type:'mcq',choices:["watts (W)","ohms","volts (V)","ampères (A)"],answer:0,expl:"La puissance (énergie par seconde) s'exprime en watts."},
+{cat:'phys',q:"La loi d'Ohm s'écrit :",type:'mcq',choices:["U = R x I","P = U x I","U = P / R","I = U x R"],answer:0,expl:"U = R x I relie tension, résistance et intensité."},
+{cat:'phys',q:"Calcul : une résistance de 10 ohms parcourue par 2 A. Quelle tension U en volts ?",type:'input',acceptableAnswers:["20","20 v","20v","20 volts"],expl:"U = R x I = 10 x 2 = 20 V."},
+{cat:'phys',q:"Calcul : un appareil sous 230 V consomme 2 A. Quelle puissance P en watts ?",type:'input',acceptableAnswers:["460","460 w","460w","460 watts"],expl:"P = U x I = 230 x 2 = 460 W."},
+{cat:'phys',q:"Calcul : un appareil de 460 W est branché en 230 V. Quelle intensité I en ampères ?",type:'input',acceptableAnswers:["2","2 a","2a","2 amperes"],expl:"I = P / U = 460 / 230 = 2 A."},
+{cat:'phys',q:"L'effet Joule correspond à :",type:'mcq',choices:["la conversion de l'énergie électrique en chaleur","une réaction chimique","une émission de lumière","un magnétisme"],answer:0,expl:"Le frottement des électrons dans un matériau résistant produit de la chaleur (chauffe-cire)."},
+{cat:'phys',q:"L'effet chimique du courant correspond à :",type:'mcq',choices:["l'électrolyse et la migration ionique","l'effet thermique","l'émission de photons","la vibration mécanique"],answer:0,expl:"Sous courant continu, des réactions d'électrolyse se produisent (ex. désincrustation)."},
+{cat:'phys',q:"Un appareil de Classe I impose :",type:'mcq',choices:["une mise à la terre obligatoire","une double isolation sans terre","une très basse tension","aucune protection"],answer:0,expl:"Classe I = isolation fonctionnelle + mise à la terre via le fil vert-jaune."},
+{cat:'phys',q:"Un appareil de Classe II est protégé par :",type:'mcq',choices:["une double isolation (sans terre)","une mise à la terre","une TBTS","un fusible seul"],answer:0,expl:"La double isolation rend la mise à la terre inutile."},
+{cat:'phys',q:"Un appareil de Classe III fonctionne en :",type:'mcq',choices:["Très Basse Tension de Sécurité (< 50 V)","haute tension","230 V avec terre","courant industriel"],answer:0,expl:"La TBTS limite la tension sous 50 V, supprimant le risque d'électrocution."},
+{cat:'phys',q:"En dessous de quelle tension (en volts) parle-t-on de Très Basse Tension de Sécurité ?",type:'input',acceptableAnswers:["50","50 v","50v","50 volts"],expl:"La TBTS correspond à une tension inférieure à 50 V."},
+{cat:'phys',q:"Le disjoncteur différentiel protège en :",type:'mcq',choices:["détectant une fuite de courant et coupant l'alimentation","augmentant la tension","chauffant le circuit","filtrant la lumière"],answer:0,expl:"Il détecte l'asymétrie entre phase et neutre et coupe instantanément."},
+{cat:'phys',q:"Le fil de terre est repérable à sa couleur :",type:'mcq',choices:["vert-jaune","rouge","bleu","marron"],answer:0,expl:"Le conducteur de protection (terre) est vert-jaune."},
+{cat:'phys',q:"Une onde électromagnétique est caractérisée par :",type:'mcq',choices:["sa fréquence et sa longueur d'onde","sa masse","sa couleur seule","son volume"],answer:0,expl:"Fréquence et longueur d'onde définissent l'onde et son énergie."},
+{cat:'phys',q:"La lumière laser est :",type:'mcq',choices:["monochromatique, cohérente et directionnelle","polychromatique et diffuse","mécanique","sonore"],answer:0,expl:"Ces trois propriétés permettent un ciblage précis du chromophore."},
+{cat:'phys',q:"La lumière pulsée (IPL) est :",type:'mcq',choices:["polychromatique et intense","monochromatique","cohérente","ultrasonore"],answer:0,expl:"L'IPL émet un large spectre de longueurs d'onde, contrairement au laser."},
+{cat:'phys',q:"La photothermolyse sélective cible :",type:'mcq',choices:["un chromophore qu'elle détruit par la chaleur","tous les tissus indistinctement","l'eau uniquement","les os"],answer:0,expl:"La longueur d'onde est absorbée par une cible colorée, détruite thermiquement."},
+{cat:'phys',q:"Un chromophore peut être :",type:'mcq',choices:["la mélanine, l'hémoglobine ou l'eau","l'air","le plastique","le calcium osseux"],answer:0,expl:"Ce sont les cibles colorées qui absorbent sélectivement la lumière."},
+{cat:'phys',q:"Les ultrasons sont des ondes :",type:'mcq',choices:["mécaniques","électromagnétiques","lumineuses","radio"],answer:0,expl:"Ondes mécaniques vibratoires : elles exigent un milieu matériel."},
+{cat:'phys',q:"Les ultrasons nécessitent pour se propager :",type:'mcq',choices:["un vecteur matériel (gel de contact)","le vide","de l'air sec","une source de lumière"],answer:0,expl:"Sans gel, l'onde mécanique ne peut pas pénétrer la peau."},
+{cat:'phys',q:"La sonophorèse désigne :",type:'mcq',choices:["la pénétration d'actifs favorisée par les ultrasons","l'échauffement par radiofréquence","l'électrolyse","la photothermolyse"],answer:0,expl:"Les ultrasons facilitent le passage d'actifs hydrophiles."},
+{cat:'phys',q:"La radiofréquence chauffe le derme à une température de :",type:'mcq',choices:["40 à 42 °C","10 à 15 °C","60 à 70 °C","100 °C"],answer:0,expl:"L'échauffement endogène homogène se situe entre 40 et 42 °C."},
+{cat:'phys',q:"L'effet immédiat de la radiofréquence sur le collagène est :",type:'mcq',choices:["une rétraction (effet tenseur)","une destruction définitive","une dépigmentation","une vasoconstriction"],answer:0,expl:"La chaleur rétracte les hélices de collagène (effet tenseur), puis stimule les fibroblastes."},
+{cat:'phys',q:"Le courant galvanique est un courant :",type:'mcq',choices:["continu unidirectionnel","alternatif","pulsé haute fréquence","mécanique"],answer:0,expl:"Le galvanique est continu, ce qui permet l'ionophorèse et la désincrustation."},
+{cat:'phys',q:"L'ionophorèse fait pénétrer un actif ionisé :",type:'mcq',choices:["sous l'électrode de même polarité que sa charge","sous l'électrode de polarité opposée","sans électrode","par ultrasons"],answer:0,expl:"Les charges identiques se repoussent : l'actif est poussé dans la peau."},
+{cat:'phys',q:"La désincrustation purifie la peau grasse grâce à :",type:'mcq',choices:["la soude formée à la cathode qui saponifie le sébum","l'acide formé à l'anode","les ultrasons","la lumière"],answer:0,expl:"À la cathode (pôle -), la soude saponifie les acides gras du sébum."},
+{cat:'phys',q:"La thermothérapie provoque :",type:'mcq',choices:["une vasodilatation et une relaxation musculaire","une vasoconstriction","une apoptose des adipocytes","une dépigmentation"],answer:0,expl:"La chaleur dilate les vaisseaux et détend les muscles."},
+{cat:'phys',q:"La cryothérapie provoque :",type:'mcq',choices:["une vasoconstriction protectrice","une vasodilatation","une sudation","une mélanogenèse"],answer:0,expl:"Le froid resserre les vaisseaux ; en cryolipolyse il déclenche l'apoptose des adipocytes."},
+{cat:'phys',q:"La cryolipolyse cible :",type:'mcq',choices:["les adipocytes superficiels (apoptose par le froid)","les mélanocytes","les fibroblastes","les kératinocytes"],answer:0,expl:"Le froid intense induit la mort programmée des adipocytes."},
+{cat:'phys',q:"Les cabines de bronzage émettent surtout des :",type:'mcq',choices:["UVA, et sont soumises à déclaration préfectorale","UVC","rayons X","micro-ondes"],answer:0,expl:"Les UV artificiels (UVA dominants) sont réglementés et contrôlés."},
+{cat:'phys',q:"Dans le spectre électromagnétique, du moins au plus énergétique :",type:'mcq',choices:["radio < infrarouge < visible < UV","UV < visible < radio","visible < radio < UV","infrarouge < radio < UV < visible"],answer:0,expl:"Plus la longueur d'onde est courte, plus l'énergie est élevée."},
+{cat:'phys',q:"Un chauffe-cire exploite principalement :",type:'mcq',choices:["l'effet thermique (Joule)","l'effet chimique","la photothermolyse","les ultrasons"],answer:0,expl:"La résistance chauffe par effet Joule."},
+{cat:'phys',q:"Calcul : un chauffe-cire de 80 W sous 230 V. Quelle intensité I en ampères (arrondir au dixième) ?",type:'input',acceptableAnswers:["0.3","0,3","0.35","0,35","0.4","0,4"],expl:"I = P / U = 80 / 230 = 0,35 A."},
+{cat:'phys',q:"Le manteau acide de la peau a un rôle :",type:'mcq',choices:["protecteur contre les micro-organismes","pigmentaire","musculaire","circulatoire"],answer:0,expl:"Le pH acide de surface limite la prolifération des pathogènes."},
+{cat:'phys',q:"La cathode est le pôle :",type:'mcq',choices:["négatif","positif","neutre","alternatif"],answer:0,expl:"Cathode = pôle négatif ; anode = pôle positif."},
+{cat:'phys',q:"L'anode est le pôle :",type:'mcq',choices:["positif","négatif","neutre","isolant"],answer:0,expl:"Anode = pôle positif ; c'est là que se forme un milieu acide en électrolyse."},
+{cat:'phys',q:"La saponification en désincrustation transforme le sébum grâce à :",type:'mcq',choices:["un milieu basique (soude)","un milieu acide","la chaleur seule","la lumière"],answer:0,expl:"La soude basique réagit avec les acides gras et émulsionne le sébum."},
+{cat:'phys',q:"Parmi ces liaisons, laquelle est faible ?",type:'mcq',choices:["la liaison hydrogène","la liaison covalente","la liaison ionique","la liaison métallique"],answer:0,expl:"La liaison hydrogène est intermoléculaire et de faible énergie."},
+{cat:'phys',q:"L'ion H3O+ porte le nom de :",type:'mcq',choices:["ion hydronium","ion hydroxyde","ion chlorure","ion sodium"],answer:0,expl:"H3O+ est l'ion hydronium ; sa concentration définit l'acidité."},
+{cat:'phys',q:"La maintenance préventive des appareils consiste à :",type:'mcq',choices:["anticiper les pannes par des contrôles réguliers","réparer après la panne","augmenter la puissance","changer la couleur"],answer:0,expl:"Contrôle des câbles, étalonnage, nettoyage des filtres : on prévient la panne."},
+{cat:'phys',q:"Le registre de sécurité sert à :",type:'mcq',choices:["consigner les opérations de maintenance et contrôles","noter les ventes","stocker les recettes","gérer les plannings clients"],answer:0,expl:"Il trace les vérifications de sécurité des appareils."},
+{cat:'phys',q:"Calcul : sous 12 V, une résistance de 4 ohms. Quelle intensité I en ampères ?",type:'input',acceptableAnswers:["3","3 a","3a","3 amperes"],expl:"I = U / R = 12 / 4 = 3 A."},
+{cat:'phys',q:"Les ultrasons se distinguent du laser car ils sont :",type:'mcq',choices:["des ondes mécaniques, hors spectre électromagnétique","des ondes lumineuses","monochromatiques","cohérents"],answer:0,expl:"Le laser est électromagnétique ; les ultrasons sont mécaniques et exigent un gel."},
+{cat:'phys',q:"Quand une cire passe de l'état solide à l'état liquide, il s'agit :",type:'mcq',choices:["d'une fusion","d'une évaporation","d'une solidification","d'une sublimation"],answer:0,expl:"Solide vers liquide = fusion ; liquide vers solide = solidification."},
+{cat:'phys',q:"Un mélange dont on ne distingue pas les constituants à l'oeil est dit :",type:'mcq',choices:["homogène","hétérogène","saturé","instable"],answer:0,expl:"Homogène = une seule phase visible (eau salée) ; hétérogène = plusieurs phases (eau + huile)."},
+{cat:'phys',q:"Dans une solution, le solvant est :",type:'mcq',choices:["l'espèce majoritaire qui dissout","l'espèce dissoute minoritaire","le récipient","le gaz dégagé"],answer:0,expl:"Le soluté est dissous dans le solvant (souvent l'eau) ; ensemble ils forment la solution."},
+{cat:'phys',q:"L'eau et l'huile sont :",type:'mcq',choices:["non miscibles","parfaitement miscibles","identiques","toujours homogènes"],answer:0,expl:"Elles ne se mélangent pas spontanément : il faut un tensioactif pour former une émulsion stable."},
+{cat:'phys',q:"La masse volumique d'un corps est :",type:'mcq',choices:["sa masse rapportée à son volume","sa température","sa couleur","son pH"],answer:0,expl:"Elle explique par exemple pourquoi l'huile, moins dense, surnage sur l'eau."},
+{cat:'phys',q:"Calcul : 5 g d'actif dissous dans 100 g de produit. Quelle est la concentration en pourcentage ?",type:'input',acceptableAnswers:["5","5%","5 %","5 pourcent"],expl:"Concentration = 5 / 100 x 100 = 5 %."},
+{cat:'phys',q:"Quand le pH d'une solution passe de 5 à 4, l'acidité :",type:'mcq',choices:["est multipliée par 10","est divisée par 10","ne change pas","double seulement"],answer:0,expl:"L'échelle de pH est logarithmique : chaque unité correspond à un facteur 10 sur la concentration en H3O+."},
+{cat:'phys',q:"Un acide fort se distingue d'un acide faible par le fait qu'il :",type:'mcq',choices:["se dissocie totalement dans l'eau","ne se dissocie pas du tout","a toujours un pH neutre","est forcément coloré"],answer:0,expl:"Un acide fort libère tous ses ions H+ ; un acide faible ne se dissocie que partiellement."},
+{cat:'phys',q:"La soude (hydroxyde de sodium) est :",type:'mcq',choices:["une base forte","un acide fort","un sel neutre","un corps gras"],answer:0,expl:"Sa solution a un pH élevé ; c'est elle qui saponifie le sébum lors de la désincrustation."},
+{cat:'phys',q:"La réaction entre un acide et une base produit :",type:'mcq',choices:["un sel et de l'eau","uniquement un gaz","de la mélanine","du collagène"],answer:0,expl:"C'est la réaction de neutralisation : acide + base donne un sel et de l'eau."},
+{cat:'phys',q:"Un tensioactif agit physiquement en :",type:'mcq',choices:["abaissant la tension superficielle de l'eau","augmentant le pH","colorant la solution","chauffant le liquide"],answer:0,expl:"En réduisant la tension superficielle, il permet le mouillage, le nettoyage et l'émulsion."},
+{cat:'phys',q:"Le courant du secteur domestique (prise murale) est :",type:'mcq',choices:["alternatif","continu","statique","nul"],answer:0,expl:"Le secteur fournit un courant alternatif ; les appareils galvaniques utilisent au contraire du courant continu."},
+{cat:'phys',q:"Quelle est la fréquence du courant du secteur en France, en hertz ?",type:'input',acceptableAnswers:["50","50 hz","50hz","50 hertz"],expl:"Le secteur français est à 50 Hz."},
+{cat:'phys',q:"Parmi ces matériaux, lequel est un bon isolant électrique ?",type:'mcq',choices:["le plastique","le cuivre","l'aluminium","l'eau salée"],answer:0,expl:"Les métaux et l'eau salée conduisent le courant ; le plastique l'isole, d'où son usage pour les gaines."},
+{cat:'phys',q:"Le rôle d'un fusible est de :",type:'mcq',choices:["couper le circuit en cas de surintensité","augmenter la tension","produire de la lumière","refroidir l'appareil"],answer:0,expl:"Il fond et interrompt le courant quand l'intensité devient dangereuse."},
+{cat:'phys',q:"Une lampe infrarouge agit sur la peau par un effet :",type:'mcq',choices:["thermique (chaleur)","chimique","pigmentant","sonore"],answer:0,expl:"L'infrarouge est surtout ressenti comme de la chaleur (vasodilatation, relaxation)."},
+{cat:'phys',q:"La longueur d'onde d'un rayonnement s'exprime souvent en :",type:'mcq',choices:["nanomètres (nm)","ampères","volts","grammes"],answer:0,expl:"Le nanomètre situe par exemple les UVB (280-315 nm) et les UVA (315-400 nm)."},
+{cat:'phys',q:"Un court-circuit correspond à :",type:'mcq',choices:["un contact direct entre deux conducteurs provoquant une intensité très élevée","une coupure totale et sûre du courant","une baisse progressive de la tension","une augmentation de la résistance du circuit"],answer:0,expl:"L'intensité grimpe brutalement, d'où le risque d'échauffement et d'incendie, prévenu par le disjoncteur."},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let currentUser = '';
+let sessionQuestions = [];
+let currentIndex = 0;
+let sessionScore = 0;
+let catScores = {bio:0,cosm:0,phys:0};
+let catTotals = {bio:0,cosm:0,phys:0};
+const QUESTIONS_PER_SESSION = 30;
+const STORAGE_KEY = 'jessyquiz_v2_history';
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function getHistory(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}catch{return {};}
+}
+function saveResult(score, total){
+  const h=getHistory();
+  if(!h[currentUser])h[currentUser]=[];
+  h[currentUser].push({
+    score, total,
+    pct:Math.round(score/total*100),
+    catScores:{...catScores},
+    catTotals:{...catTotals},
+    date:new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}),
+    time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+  });
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(h));
+}
+function getGrade(pct){
+  if(pct>=90)return{letter:'A',label:'Excellent !',cls:'grade-a'};
+  if(pct>=75)return{letter:'B',label:'Bien',cls:'grade-b'};
+  if(pct>=60)return{letter:'C',label:'Passable',cls:'grade-c'};
+  return{letter:'D',label:'À retravailler',cls:'grade-d'};
+}
+function getWeakestCat(){
+  const labels={bio:'Biologie appliquée',cosm:'Cosmétologie',phys:'Physique-Chimie'};
+  let worst=null, worstPct=101;
+  for(const cat of ['bio','cosm','phys']){
+    if(catTotals[cat]===0)continue;
+    const p=catScores[cat]/catTotals[cat]*100;
+    if(p<worstPct){worstPct=p;worst=cat;}
+  }
+  return worst?{cat:worst,label:labels[worst],pct:Math.round(worstPct)}:null;
+}
+function getAppreciation(pct){
+  const w=getWeakestCat();
+  const wStr=w?` Concentre-toi particulièrement sur la <strong>${w.label}</strong> (${w.pct}%) pour grappiller des points précieux.`:'';
+  if(pct>=90)return`Félicitations ! Tu maîtrises parfaitement le programme — tu es vraiment prête pour les rattrapages. Continue sur cette lancée, les examinateurs vont adorer !${wStr}`;
+  if(pct>=75)return`Très bon résultat ! Tu as de solides bases sur l'ensemble du programme.${wStr} Un peu de révision ciblée et tu seras imbattable !`;
+  if(pct>=60)return`Résultat encourageant ! Tu as compris les fondamentaux.${wStr} Relis les explications après chaque réponse et relance un quiz : tu verras la progression rapidement.`;
+  if(pct>=45)return`Tu es sur la bonne voie — ne lâche rien !${wStr} Chaque quiz te rapproche de la validation. Relis les explications données et recommence, ça monte vite !`;
+  return`Ce n'est qu'un début, et c'est totalement normal — c'est justement pour ça qu'on révise !${wStr} Chaque erreur t'apprend quelque chose. Relance un quiz maintenant pendant que les explications sont fraîches dans ta tête.`;
+}
+function renderHistoryTable(user, containerId){
+  const h=getHistory();
+  const entries=(h[user]||[]).slice().reverse();
+  const el=document.getElementById(containerId);
+  if(!entries.length){el.innerHTML='<p style="color:var(--text-muted);font-size:.85rem;text-align:center;padding:12px">Pas encore de résultats pour ce pseudo.</p>';return;}
+  let html='<table class="history-table"><thead><tr><th>#</th><th>Date</th><th>Score</th><th>%</th><th>Note</th></tr></thead><tbody>';
+  entries.forEach((e,i)=>{
+    const g=getGrade(e.pct);
+    html+=`<tr><td>${entries.length-i}</td><td>${e.date} ${e.time}</td><td>${e.score}/${e.total}</td><td>${e.pct}%</td><td class="${g.cls}">${g.letter}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  el.innerHTML=html;
+}
+
+// ─── SCREENS ─────────────────────────────────────────────────────────────────
+function startFromWelcome(){
+  const val=document.getElementById('pseudo-input').value.trim();
+  if(!val){document.getElementById('pseudo-input').focus();return;}
+  currentUser=val;
+  goToMenu();
+}
+document.getElementById('pseudo-input').addEventListener('keydown',e=>{if(e.key==='Enter')startFromWelcome();});
+
+function goToMenu(){
+  showScreen('screen-menu');
+  document.getElementById('menu-subtitle').textContent='Connecté(e) en tant que : '+currentUser;
+  document.getElementById('history-pseudo').textContent=currentUser;
+  renderHistoryTable(currentUser,'history-container');
+}
+
+function startQuiz(){
+  sessionQuestions=shuffle(QUESTIONS).slice(0,QUESTIONS_PER_SESSION);
+  currentIndex=0;sessionScore=0;
+  catScores={bio:0,cosm:0,phys:0};
+  catTotals={bio:0,cosm:0,phys:0};
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=sessionQuestions[currentIndex];
+  const total=QUESTIONS_PER_SESSION;
+  const pct=Math.round(currentIndex/total*100);
+
+  document.getElementById('q-counter').textContent=`Question ${currentIndex+1} / ${total}`;
+  document.getElementById('q-score-live').textContent=`Score : ${sessionScore}`;
+  document.getElementById('progress-fill').style.width=pct+'%';
+
+  const catLabels={bio:'Biologie appliquée',cosm:'Cosmétologie',phys:'Physique & Chimie'};
+  const catClasses={bio:'cat-bio',cosm:'cat-cosm',phys:'cat-phys'};
+  const badge=document.getElementById('q-category');
+  badge.textContent=catLabels[q.cat];
+  badge.className='cat-badge '+catClasses[q.cat];
+
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+
+  const body=document.getElementById('q-body');
+  if(q.type==='mcq'){
+    const shuffled=shuffle(q.choices.map((c,i)=>({text:c,orig:i})));
+    const letters=['A','B','C','D'];
+    body.innerHTML=`<div class="choices">${shuffled.map((c,i)=>`
+      <div class="choice" data-orig="${c.orig}" onclick="selectChoice(this,${q.answer})">
+        <span class="choice-letter">${letters[i]}</span>
+        <span>${c.text}</span>
+      </div>`).join('')}</div>`;
+  } else {
+    body.innerHTML=`
+      <div class="free-input-wrap">
+        <input type="text" id="free-answer" placeholder="Votre réponse…" autocomplete="off">
+        <button class="btn-check" onclick="checkFreeInput()">Vérifier</button>
+      </div>
+      <p class="hint">Entrez votre réponse et appuyez sur Entrée ou cliquez sur Vérifier.</p>`;
+    setTimeout(()=>{
+      const inp=document.getElementById('free-answer');
+      if(inp){
+        inp.focus();
+        inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkFreeInput();});
+      }
+    },50);
+  }
+}
+
+function selectChoice(el, correctOrig){
+  if(el.classList.contains('disabled'))return;
+  document.querySelectorAll('.choice').forEach(c=>c.classList.add('disabled'));
+  const userOrig=parseInt(el.dataset.orig);
+  const isCorrect=userOrig===correctOrig;
+  document.querySelectorAll('.choice').forEach(c=>{
+    if(parseInt(c.dataset.orig)===correctOrig)c.classList.add('correct');
+    else if(c===el&&!isCorrect)c.classList.add('wrong');
+  });
+  const q=sessionQuestions[currentIndex];
+  catTotals[q.cat]++;
+  if(isCorrect){sessionScore++;catScores[q.cat]++;}
+  showFeedback(isCorrect);
+}
+
+function checkFreeInput(){
+  const inp=document.getElementById('free-answer');
+  if(!inp)return;
+  const q=sessionQuestions[currentIndex];
+  const userVal=inp.value.trim().toLowerCase().replace(',','.');
+  const acceptable=(q.acceptableAnswers||[q.answer]).map(a=>String(a).toLowerCase().replace(',','.'));
+  const isCorrect=acceptable.some(a=>userVal===a||userVal.replace(/\s/g,'')===a.replace(/\s/g,''));
+  inp.disabled=true;
+  inp.style.borderColor=isCorrect?'var(--green)':'var(--red)';
+  catTotals[q.cat]++;
+  if(isCorrect){sessionScore++;catScores[q.cat]++;}
+  showFeedback(isCorrect,q.answer);
+}
+
+function showFeedback(isCorrect, correctAnswer){
+  const q=sessionQuestions[currentIndex];
+  const fb=document.getElementById('q-feedback');
+  const displayAnswer=correctAnswer!==undefined?correctAnswer:'';
+  fb.className='feedback-box '+(isCorrect?'correct-fb':'wrong-fb');
+  fb.innerHTML=`
+    <span class="feedback-icon">${isCorrect?'✓ Bonne réponse !':'✗ '+(displayAnswer?'La bonne réponse était : '+displayAnswer:'Réponse incorrecte')}</span>
+    <div class="feedback-expl"><strong>Explication :</strong> ${q.expl}</div>`;
+  fb.style.display='block';
+  document.getElementById('btn-next').style.display='flex';
+  document.getElementById('q-score-live').textContent=`Score : ${sessionScore}`;
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex>=QUESTIONS_PER_SESSION){showResults();return;}
+  renderQuestion();
+}
+
+function showResults(){
+  saveResult(sessionScore,QUESTIONS_PER_SESSION);
+  const pct=Math.round(sessionScore/QUESTIONS_PER_SESSION*100);
+  const g=getGrade(pct);
+  document.getElementById('result-pseudo').textContent=currentUser;
+  document.getElementById('result-num').textContent=sessionScore;
+  document.getElementById('result-den').textContent='/ '+QUESTIONS_PER_SESSION;
+  document.getElementById('score-circle').style.setProperty('--pct',pct);
+  const chip=document.getElementById('result-grade');
+  chip.textContent=g.letter+' — '+g.label;
+  chip.className='grade-chip '+g.cls;
+  chip.style.background=g.cls==='grade-a'?'#064e3b44':g.cls==='grade-b'?'#1e3a5f44':g.cls==='grade-c'?'#78350f44':'#7f1d1d44';
+  chip.style.border='1px solid currentColor';
+  document.getElementById('result-appreciation').innerHTML=getAppreciation(pct);
+  // cat breakdown
+  const catLabels={bio:'Biologie appliquée',cosm:'Cosmétologie',phys:'Physique-Chimie'};
+  const catCls={bio:'cat-bar-bio cat-bio',cosm:'cat-bar-cosm cat-cosm',phys:'cat-bar-phys cat-phys'};
+  let bdHtml='';
+  for(const cat of ['bio','cosm','phys']){
+    const s=catScores[cat],t=catTotals[cat];
+    if(t===0){bdHtml+=`<div class="cat-row"><div class="cat-row-header"><span class="cat-row-label ${cat==='bio'?'cat-bio':cat==='cosm'?'cat-cosm':'cat-phys'}">${catLabels[cat]}</span><span class="cat-row-score">— / 0</span></div></div>`;continue;}
+    const cpct=Math.round(s/t*100);
+    bdHtml+=`<div class="cat-row">
+      <div class="cat-row-header">
+        <span class="cat-row-label ${cat==='bio'?'cat-bio':cat==='cosm'?'cat-cosm':'cat-phys'}">${catLabels[cat]}</span>
+        <span class="cat-row-score">${s} / ${t} — ${cpct}%</span>
+      </div>
+      <div class="cat-bar-track"><div class="cat-bar-fill ${cat==='bio'?'cat-bar-bio':cat==='cosm'?'cat-bar-cosm':'cat-bar-phys'}" style="width:${cpct}%"></div></div>
+    </div>`;
+  }
+  document.getElementById('cat-breakdown').innerHTML=bdHtml;
+  renderHistoryTable(currentUser,'results-history-container');
+  showScreen('screen-results');
+}
+</script>
+</body>
+</html>
